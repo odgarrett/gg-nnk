@@ -1,1 +1,0 @@
-These notebooks show the process of figuring out the final algorithm. Kept for documentation of progress / process. The primer generation script in `nnk_oligo_generation.ipynb` and everything in `nnk_oligo_generation_part_2.ipynb` were used to generate the AVR-PikA/D NNK oligo library.

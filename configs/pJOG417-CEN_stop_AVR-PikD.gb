@@ -1,0 +1,409 @@
+LOCUS       pJOG417-CEN_stop        7662 bp    DNA     circular SYN 11-MAY-2026
+DEFINITION  synthetic circular DNA
+ACCESSION   .
+VERSION     .
+KEYWORDS    .
+SOURCE      synthetic DNA construct
+  ORGANISM  synthetic DNA construct
+REFERENCE   1  (bases 1 to 7662)
+  AUTHORS   .
+  TITLE     Direct Submission
+  JOURNAL   Exported Jul 15, 2026 from SnapGene 8.2.2
+            https://www.snapgene.com
+FEATURES             Location/Qualifiers
+     source          1..7662
+                     /mol_type="other DNA"
+                     /organism="synthetic DNA construct"
+     primer_bind     complement(62..82)
+                     /label=GAL4-AD_R
+     primer_bind     complement(78..85)
+                     /label=AVR-PikA->J_R1
+     primer_bind     88..107
+                     /label=T7
+                     /note="T7 promoter, forward primer"
+     promoter        88..106
+                     /label=T7 promoter
+                     /note="promoter for bacteriophage T7 RNA polymerase"
+     regulatory      113..122
+                     /label=Kozak sequence
+                     /note="vertebrate consensus sequence for strong initiation 
+                     of translation (Kozak, 1987)"
+                     /regulatory_class="other"
+     primer_bind     120..140
+                     /label=pJOG417_illumina_F
+     CDS             125..151
+                     /codon_start=1
+                     /product="HA (human influenza hemagglutinin) epitope tag"
+                     /label=HA
+                     /translation="YPYDVPDYA"
+     primer_bind     152..169
+                     /label=AVR-Pik_mut_cloning_F2
+                     /note="Forward primer to amplify AVR-Pik NNK mutants for 
+                     cloning into pJOG-CEN_DBD-AD, using gap end repair"
+     primer_bind     177..201
+                     /label=AVR-Pik_yo_GG_F
+     CDS             182..457
+                     /codon_start=1
+                     /product="AVR-PikD, codon optimized for expression in 
+                     yeast, compatible with yeast surface display. No signal 
+                     peptide, no start or stop codons."
+                     /label=AVR-PikD_yeast_optimized
+                     /translation="ETGNKYIEKRAIDLSRERDPNFFDHPGIPVPECFWFMFKNNVRQD
+                     AGTCYSSWKMDMKVGPNWVHIKSDDNCNLSGDFPPGWIVLGKKRPGF"
+     variation       212..214
+                     /label=AVR-PikD->H: A->T
+     primer_bind     complement(229..253)
+                     /label=AVR-PikD_H46N_R
+     primer_bind     complement(232..255)
+                     /label=AVR-PikA->J_R1
+     primer_bind     250..272
+                     /label=AVR-PikD_H46N_F
+     variation       254..256
+                     /label=AVR-PikD->C: H->N
+     variation       254..256
+                     /label=AVR-PikD->I: H->N
+     variation       254..256
+                     /label=AVR-PikD->E: H->N
+     variation       260..262
+                     /label=AVR-PikD->G: G->D
+     primer_bind     complement(300..317)
+                     /label=AVR-PikD_A67D_R
+     primer_bind     315..336
+                     /label=AVR-PikD_A67D_F
+     variation       317..319
+                     /label=AVR-PikD->C: A->D
+     primer_bind     complement(328..351)
+                     /label=AVR-PikA->B_R1
+     variation       353..355
+                     /label=AVR-PikD->H: K->R
+     primer_bind     complement(437..462)
+                     /label=AVR-Pik_yo_ns_GG_R
+     primer_bind     complement(437..457)
+                     /label=AVR-Pik_yo_GG_R
+     variation       446..448
+                     /label=AVR-PikD->I: R->G
+     variation       452..454
+                     /label=AVR-PikD->I: G->A
+     primer_bind     complement(458..482)
+                     /label=AVR-Pik_mut_cloning_R2
+                     /note="Forward primer to amplify AVR-Pik NNK mutants for 
+                     cloning into pJOG-CEN_DBD-AD, using gap end repair."
+     primer_bind     462..481
+                     /label=pJOG417_add_stop_F
+     primer_bind     complement(520..538)
+                     /label=pJOG417_illumina_R
+     primer_bind     complement(526..533)
+                     /label=ClaI_pJOG417-2u_Rev
+     terminator      849..1036
+                     /gene="S. cerevisiae ADH1"
+                     /label=ADH1 terminator
+                     /note="transcription terminator for the S. cerevisiae 
+                     alcohol dehydrogenase 1 (ADH1) gene"
+     primer_bind     complement(904..928)
+                     /label=pHybLex-R
+                     /note="ADH terminator, reverse primer"
+     CDS             complement(1153..2247)
+                     /codon_start=1
+                     /gene="S. cerevisiae LEU2"
+                     /product="3-isopropylmalate dehydrogenase, required for 
+                     leucine biosynthesis"
+                     /label=LEU2
+                     /note="yeast auxotrophic marker"
+                     /translation="MSAPKKIVVLPGDHVGQEITAEAIKVLKAISDVRSNVKFDFENHL
+                     IGGAAIEATGVPLPDEALEASKKADAVLLGAVGGPKWGTGSVRPEQGLLKIRKELQLYA
+                     NLRPCNFASDSLLDLSPIKPQFAKGTDFVVVRELVGGIYFGKRKEDDGDGVAWDSEQYT
+                     VPEVQRITRMAAFMALQHEPPLPIWSLDKANVLASSRLWRKTVEETIKNEFPTLKVQHQ
+                     LIDSAAMILVKNPTHLNGIIITSNMFGDIISDEASVIPGSLGLLPSASLASLPDKNTAF
+                     GLYEPCHGSAPDLPKNKVNPIATILSAAMMLKLSLNLPEEGKAIEDAVKKVLDAGIRTG
+                     DLGGSNSTTEVGDAVAEEVKKILA"
+     primer_bind     complement(1481..1489)
+                     /label=AVR-Pik_mut_cloning_R2
+                     /note="Forward primer to amplify AVR-Pik NNK mutants for 
+                     cloning into pJOG-CEN_DBD-AD, using gap end repair."
+     primer_bind     complement(2053..2060)
+                     /label=AVR-Pik_mut_cloning_F2
+                     /note="Forward primer to amplify AVR-Pik NNK mutants for 
+                     cloning into pJOG-CEN_DBD-AD, using gap end repair"
+     primer_bind     complement(2073..2087)
+                     /label=AVR-PikD_H46N_F
+     promoter        complement(2248..2653)
+                     /gene="S. cerevisiae LEU2"
+                     /label=LEU2 promoter
+     primer_bind     complement(2297..2307)
+                     /label=AVR-Pik_yo_GG_R
+     primer_bind     complement(2297..2307)
+                     /label=AVR-Pik_yo_ns_GG_R
+     primer_bind     complement(2695..2711)
+                     /label=M13 rev
+                     /note="common sequencing primer, one of multiple similar 
+                     variants"
+     protein_bind    2719..2735
+                     /label=lac operator
+                     /bound_moiety="lac repressor encoded by lacI"
+                     /note="The lac repressor binds to the lac operator to 
+                     inhibit transcription in E. coli. This inhibition can be 
+                     relieved by adding lactose or 
+                     isopropyl-beta-D-thiogalactopyranoside (IPTG)."
+     promoter        complement(join(2743..2749,2750..2767,2768..2773))
+                     /label=lac promoter
+                     /note="promoter for the E. coli lac operon"
+     protein_bind    2788..2809
+                     /label=CAP binding site
+                     /bound_moiety="E. coli catabolite activator protein"
+                     /note="CAP binding activates transcription in the presence 
+                     of cAMP."
+     protein_bind    complement(2864..2897)
+                     /label=loxP
+                     /bound_moiety="Cre recombinase"
+                     /note="Cre-mediated recombination occurs in the 8-bp core 
+                     sequence (GCATACAT)."
+     protein_bind    complement(2975..3008)
+                     /label=loxP
+                     /bound_moiety="Cre recombinase"
+                     /note="Cre-mediated recombination occurs in the 8-bp core 
+                     sequence (GCATACAT)."
+     primer_bind     complement(3077..3094)
+                     /label=L4440
+                     /note="L4440 vector, forward primer"
+     primer_bind     complement(3203..3235)
+                     /label=GAL4-AD_R
+     rep_origin      complement(3248..3836)
+                     /direction=LEFT
+                     /label=ori
+                     /note="high-copy-number ColE1/pMB1/pBR322/pUC origin of 
+                     replication"
+     primer_bind     3298..3305
+                     /label=pGEX 3'
+                     /note="pGEX vectors, reverse primer"
+     primer_bind     complement(3328..3347)
+                     /label=pBR322ori-F
+                     /note="pBR322 origin, forward primer"
+     primer_bind     3456..3469
+                     /label=AVR-PikD_H46N_F
+     primer_bind     complement(3473..3481)
+                     /label=pJOG417_illumina_F
+     primer_bind     complement(3496..3507)
+                     /label=Amp-R
+                     /note="Ampicillin resistance gene, reverse primer"
+     CDS             complement(join(4007..4798,4799..4867))
+                     /codon_start=1
+                     /gene="bla"
+                     /product="beta-lactamase"
+                     /label=AmpR
+                     /note="confers resistance to ampicillin, carbenicillin, and
+                     related antibiotics"
+                     /translation="MSIQHFRVALIPFFAAFCLPVFAHPETLVKVKDAEDQLGARVGYI
+                     ELDLNSGKILESFRPEERFPMMSTFKVLLCGAVLSRIDAGQEQLGRRIHYSQNDLVEYS
+                     PVTEKHLTDGMTVRELCSAAITMSDNTAANLLLTTIGGPKELTAFLHNMGDHVTRLDRW
+                     EPELNEAIPNDERDTTMPVAMATTLRKLLTGELLTLASRQQLIDWMEADKVAGPLLRSA
+                     LPAGWFIADKSGAGERGSRGIIAALGPDGKPSRIVVIYTTGSQATMDERNRQIAEIGAS
+                     LIKHW"
+     primer_bind     complement(4327..4334)
+                     /label=pJOG417_illumina_R
+     primer_bind     4630..4649
+                     /label=Amp-R
+                     /note="Ampicillin resistance gene, reverse primer"
+     promoter        complement(4868..4972)
+                     /gene="bla"
+                     /label=AmpR promoter
+     primer_bind     5040..5058
+                     /label=pBRforEco
+                     /note="pBR322 vectors, upsteam of EcoRI site, forward 
+                     primer"
+     primer_bind     complement(5096..5118)
+                     /label=pGEX 3'
+                     /note="pGEX vectors, reverse primer"
+     primer_bind     complement(5245..5262)
+                     /label=ClaI_pJOG417-2u_Rev
+     primer_bind     complement(5254..5298)
+                     /label=417-CEN_Gib_R
+                     /note="Reverse primer to amplify pJOG417 for CEN/ARS 
+                     insertion via Gibson Assembly, 25 bp overlap with 
+                     ClaI_CEN_ARS PCR product (to reuse primers)"
+     rep_origin      5254..5273
+                     /label=2u ori
+                     /note="yeast 2u plasmid origin of replication"
+     primer_bind     5274..5297
+                     /label=ClaI_CEN_ARS_Fwd
+     misc_feature    5289..5792
+                     /label=CEN/ARS
+                     /note="S. cerevisiae CEN6 centromere fused to an 
+                     autonomously replicating sequence"
+     primer_bind     5313..5326
+                     /label=pBR322ori-F
+                     /note="pBR322 origin, forward primer"
+     primer_bind     complement(5787..5812)
+                     /label=ClaI_CEN_ARS_Rev
+     primer_bind     5788..5832
+                     /label=417-CEN_Gib_F
+                     /note="Forward primer amplifying pJOG417 for insertion of 
+                     the CEN/ARS sequence via Gibson assembly, 25 bp overlap 
+                     with ClaI_CEN_ARS PCR product (to reuse primers)"
+     rep_origin      5813..5843
+                     /label=2u ori
+                     /note="yeast 2u plasmid origin of replication"
+     primer_bind     5842..5856
+                     /label=ClaI_pJOG417-2u_Fwd
+     promoter        6617..7321
+                     /gene="S. cerevisiae ADH1"
+                     /label=ADH1 promoter
+                     /note="promoter for alcohol dehydrogenase 1"
+     primer_bind     7081..7088
+                     /label=417-CEN_Gib_F
+                     /note="Forward primer amplifying pJOG417 for insertion of 
+                     the CEN/ARS sequence via Gibson assembly, 25 bp overlap 
+                     with ClaI_CEN_ARS PCR product (to reuse primers)"
+     CDS             7367..7387
+                     /codon_start=1
+                     /product="nuclear localization signal of SV40 (simian virus
+                     40) large T antigen"
+                     /label=SV40 NLS
+                     /translation="PKKKRKV"
+     primer_bind     7402..7425
+                     /label=GAL4-AD_linker_F
+     CDS             join(7403..7662,1..82)
+                     /codon_start=1
+                     /gene="Saccharomyces cerevisiae GAL4 (truncated)"
+                     /product="activation domain of the GAL4 transcriptional 
+                     activator"
+                     /label=GAL4 activation domain
+                     /translation="ANFNQSGNIADSSLSFTFTNSSNGPNLITTQTNSQALSQPIASSN
+                     VHDNFMNNEITASKIDDGNNSKPLSPGWTDQTAYNAFGITTGMFNTTTMDDVYNYLFDD
+                     EDTPPNPKKE"
+     primer_bind     7403..7425
+                     /label=GAL4-AD_F
+     primer_bind     7616..7634
+                     /label=AVR-PikA->B_F1
+     primer_bind     join(7653..7662,1)
+                     /label=T7
+                     /note="T7 promoter, forward primer"
+ORIGIN
+        1 gatgtttaat accactacaa tggatgatgt atataactat ctattcgatg atgaagatac
+       61 cccaccaaac ccaaaaaaag agatctttaa tacgactcac tatagggcga gcgccgccat
+      121 ggagtaccca tacgacgtac cagattacgc tcatatggcc atggaggcca gtgaattaat
+      181 ggaaaccggt aacaagtaca ttgaaaagag agccatcgac ttgtccagag aaagagatcc
+      241 aaatttcttt gatcatccag gtatcccagt tccagaatgt ttttggttta tgttcaagaa
+      301 caacgtcaga caagatgctg gtacttgcta ttcttcttgg aagatggata tgaaggttgg
+      361 tccaaattgg gttcacatca agtctgatga taactgcaat ttgtctggtg attttccacc
+      421 aggttggata gttttgggta agaaaagacc aggtttcgct taatcgagct gcagatgaat
+      481 cgtagatact gaaaaacccc gcaagttcac ttcaactgtg catcgtgcac catctcaatt
+      541 tctttcattt atacatcgtt ttgccttctt ttatgtaact atactcctct aagtttcaat
+      601 cttggccatg taacctctga tctatagaat tttttaaatg actagaatta atgcccatct
+      661 tttttttgga cctaaattct tcatgaaaat atattacgag ggcttattca gaagctttgg
+      721 acttcttcgc cagaggtttg gtcaagtctc caatcaaggt tgtcggcttg tctaccttgc
+      781 cagaaattta cgaaaagatg gaaaagggtc aaatcgttgg tagatacgtt gttgacactt
+      841 ctaaataagc gaatttctta tgatttatga tttttattat taaataagtt ataaaaaaaa
+      901 taagtgtata caaattttaa agtgactctt aggttttaaa acgaaaattc ttattcttga
+      961 gtaactcttt cctgtaggtc aggttgcttt ctcaggtata gcatgaggtc gctcttattg
+     1021 accacacctc taccggccgg tcgaaattcc cctaccctat gaacatattc cattttgtaa
+     1081 tttcgtgtcg tttctattat gaatttcatt tataaagttt atgtacaaat atcataaaaa
+     1141 aagagaatct ttttaagcaa ggattttctt aacttcttcg gcgacagcat caccgacttc
+     1201 ggtggtactg ttggaaccac ctaaatcacc agttctgata cctgcatcca aaaccttttt
+     1261 aactgcatct tcaatggcct taccttcttc aggcaagttc aatgacaatt tcaacatcat
+     1321 tgcagcagac aagatagtgg cgatagggtt gaccttattc tttggcaaat ctggagcaga
+     1381 accgtggcat ggttcgtaca aaccaaatgc ggtgttcttg tctggcaaag aggccaagga
+     1441 cgcagatggc aacaaaccca aggaacctgg gataacggag gcttcatcgg agatgatatc
+     1501 accaaacatg ttgctggtga ttataatacc atttaggtgg gttgggttct taactaggat
+     1561 catggcggca gaatcaatca attgatgttg aaccttcaat gtaggaaatt cgttcttgat
+     1621 ggtttcctcc acagtttttc tccataatct tgaagaggcc aaaacattag ctttatccaa
+     1681 ggaccaaata ggcaatggtg gctcatgttg tagggccatg aaagcggcca ttcttgtgat
+     1741 tctttgcact tctggaacgg tgtattgttc actatcccaa gcgacaccat caccatcgtc
+     1801 ttcctttctc ttaccaaagt aaatacctcc cactaattct ctgacaacaa cgaagtcagt
+     1861 acctttagca aattgtggct tgattggaga taagtctaaa agagagtcgg atgcaaagtt
+     1921 acatggtctt aagttggcgt acaattgaag ttctttacgg atttttagta aaccttgttc
+     1981 aggtctaaca ctacctgtac cccatttagg accacccaca gcacctaaca aaacggcatc
+     2041 agccttcttg gaggcttcca gcgcctcatc tggaagtggg acacctgtag cttcgatagc
+     2101 agcaccacca attaaatgat tttcgaaatc gaacttgaca ttggaacgaa catcagaaat
+     2161 agctttaaga accttaatgg cttcggctgt gatttcttga ccaacgtggt cacctggcaa
+     2221 aacgacgatc ttcttagggg cagacattag aatggtatat ccttgaaata tatatatata
+     2281 ttgctgaaat gtaaaaggta agaaaagtta gaaagtaaga cgattgctaa ccacctattg
+     2341 gaaaaaacaa taggtcctta aataatattg tcaacttcaa gtattgtgat gcaagcattt
+     2401 agtcatgaac gcttctctat tctatatgaa aagccggttc cggcgctctc acctttcctt
+     2461 tttctcccaa tttttcagtt gaaaaaggta tatgcgtcag gcgacctctg aaattaacaa
+     2521 aaaatttcca gtcatcgaat ttgattctgt gcgatagcgc ccctgtgtgt tctcgttatg
+     2581 ttgaggaaaa aaataatggt tgctaagaga ttcgaactct tgcatcttac gatacctgag
+     2641 tattcccaca gttgggggat ctcgactcta gctagaggat caattcgtaa tcatgtcata
+     2701 gctgtttcct gtgtgaaatt gttatccgct cacaattcca cacaacatac gagccggaag
+     2761 cataaagtgt aaagcctggg gtgcctaatg agtgagctaa ctcacattaa ttgcgttgcg
+     2821 ctcactgccc gctttccagt cgggaaacct gtcgtgccag ctgataactt cgtataatgt
+     2881 atgctatacg aagttattag gtctgaagag gagtttacgt ccagccaagc tagcttggct
+     2941 gcaggtcgag cggccgcgat ccggaaccct taatataact tcgtataatg tatgctatac
+     3001 gaagttatca gctgcattaa tgaatcggcc aacgcgcggg gagaggcggt ttgcgtattg
+     3061 ggcgctcttc cgcttcctcg ctcactgact cgctgcgctc ggtcgttcgg ctgcggcgag
+     3121 cggtatcagc tcactcaaag gcggtaatac ggttatccac agaatcaggg gataacgcag
+     3181 gaaagaacat gtgagcaaaa ggccagcaaa aggccaggaa ccgtaaaaag gccgcgttgc
+     3241 tggcgttttt ccataggctc cgcccccctg acgagcatca caaaaatcga cgctcaagtc
+     3301 agaggtggcg aaacccgaca ggactataaa gataccaggc gtttccccct ggaagctccc
+     3361 tcgtgcgctc tcctgttccg accctgccgc ttaccggata cctgtccgcc tttctccctt
+     3421 cgggaagcgt ggcgctttct catagctcac gctgtaggta tctcagttcg gtgtaggtcg
+     3481 ttcgctccaa gctgggctgt gtgcacgaac cccccgttca gcccgaccgc tgcgccttat
+     3541 ccggtaacta tcgtcttgag tccaacccgg taagacacga cttatcgcca ctggcagcag
+     3601 ccactggtaa caggattagc agagcgaggt atgtaggcgg tgctacagag ttcttgaagt
+     3661 ggtggcctaa ctacggctac actagaagaa cagtatttgg tatctgcgct ctgctgaagc
+     3721 cagttacctt cggaaaaaga gttggtagct cttgatccgg caaacaaacc accgctggta
+     3781 gcggtggttt ttttgtttgc aagcagcaga ttacgcgcag aaaaaaagga tctcaagaag
+     3841 atcctttgat cttttctacg gggtctgacg ctcagtggaa cgaaaactca cgttaaggga
+     3901 ttttggtcat gagattatca aaaaggatct tcacctagat ccttttaaat taaaaatgaa
+     3961 gttttaaatc aatctaaagt atatatgagt aaacttggtc tgacagttac caatgcttaa
+     4021 tcagtgaggc acctatctca gcgatctgtc tatttcgttc atccatagtt gcctgactcc
+     4081 ccgtcgtgta gataactacg atacgggagg gcttaccatc tggccccagt gctgcaatga
+     4141 taccgcgaga tccacgctca ccggctccag atttatcagc aataaaccag ccagccggaa
+     4201 gggccgagcg cagaagtggt cctgcaactt tatccgcctc catccagtct attaattgtt
+     4261 gccgggaagc tagagtaagt agttcgccag ttaatagttt gcgcaacgtt gttgccattg
+     4321 ctacaggcat cgtggtgtca cgctcgtcgt ttggtatggc ttcattcagc tccggttccc
+     4381 aacgatcaag gcgagttaca tgatccccca tgttgtgcaa aaaagcggtt agctccttcg
+     4441 gtcctccgat cgttgtcaga agtaagttgg ccgcagtgtt atcactcatg gttatggcag
+     4501 cactgcataa ttctcttact gtcatgccat ccgtaagatg cttttctgtg actggtgagt
+     4561 actcaaccaa gtcattctga gaatagtgta tgcggcgacc gagttgctct tgcccggcgt
+     4621 caatacggga taataccgcg ccacatagca gaactttaaa agtgctcatc attggaaaac
+     4681 gttcttcggg gcgaaaactc tcaaggatct taccgctgtt gagatccagt tcgatgtaac
+     4741 ccactcgtgc acccaactga tcttcagcat cttttacttt caccagcgtt tctgggtgag
+     4801 caaaaacagg aaggcaaaat gccgcaaaaa agggaataag ggcgacacgg aaatgttgaa
+     4861 tactcatact cttccttttt caatattatt gaagcattta tcagggttat tgtctcatga
+     4921 gcggatacat atttgaatgt atttagaaaa ataaacaaat aggggttccg cgcacatttc
+     4981 cccgaaaagt gccacctgac gtctaagaaa ccattattat catgacatta acctataaaa
+     5041 ataggcgtat cacgaggccc tttcgtctcg cgcgtttcgg tgatgacggt gaaaacctct
+     5101 gacacatgca gctcccggag acggtcacag cttgtctgta agcggatgcc gggagcagac
+     5161 aagcccgtca gggcgcgtca gcgggtgttg gcgggtgtcg gggctggctt aactatgcgg
+     5221 catcagagca gattgtactg agagtgcacc ataacgcatt taagcataaa caccttatcg
+     5281 attagacgga tcgcttgcct gtaacttaca cgcgcctcgt atcttttaat gatggaataa
+     5341 tttgggaatt tactctgtgt ttatttattt ttatgttttg tatttggatt ttagaaagta
+     5401 aataaagaag gtagaagagt tacggaatga agaaaaaaaa ataaacaaag gtttaaaaaa
+     5461 tttcaacaaa aagcgtactt tacatatata tttattagac aagaaaagca gattaaatag
+     5521 atatacattc gattaacgat aagtaaaatg taaaatcaca ggattttcgt gtgtggtctt
+     5581 ctacacagac aagatgaaac aattcggcat taatacctga gagcaggaag agcaagataa
+     5641 aaggtagtat ttgttggcga tccccctaga gtcttttaca tcttcggaaa acaaaaacta
+     5701 ttttttcttt aatttctttt tttactttct atttttaatt tatatattta tattaaaaaa
+     5761 tttaaattat aattattttt atagcacgtg atgaaaagga cccatcgata aggttctaca
+     5821 aaatgaagca cagatgcttc gttgcttgca tgcctgcagg tcgagatccg ggatcgaaga
+     5881 aatgatggta aatgaaatag gaaatcaagg agcatgaagg caaaagacaa atataagggt
+     5941 cgaacgaaaa ataaagtgaa aagtgttgat atgatgtatt tggctttgcg gcgccgaaaa
+     6001 aacgagttta cgcaattgca caatcatgct gactctgtgg cggacccgcg ctcttgccgg
+     6061 cccggcgata acgctgggcg tgaggctgtg cccggcggag ttttttgcgc ctgcattttc
+     6121 caaggtttac cctgcgctaa ggggcgagat tggagaagca ataagaatgc cggttggggt
+     6181 tgcgatgatg acgaccacga caactggtgt cattatttaa gttgccgaaa gaacctgagt
+     6241 gcatttgcaa catgagtata ctagaagaat gagccaagac ttgcgagacg cgagtttgcc
+     6301 ggtggtgcga acaatagagc gaccatgacc ttgaaggtga gacgcgcata accgctagag
+     6361 tactttgaag aggaaacagc aatagggttg ctaccagtat aaatagacag gtacatacaa
+     6421 cactggaaat ggttgtctgt ttgagtacgc tttcaattca tttgggtgtg cactttatta
+     6481 tgttacaata tggaagggaa ctttacactt ctcctatgca catatattaa ttaaagtcca
+     6541 atgctagtag agaagggggg taacacccct ccgcgctctt ttccgatttt tttctaaacc
+     6601 gtggaatatt tcggatatcc ttttgttgtt tccgggtgta caatatggac ttcctctttt
+     6661 ctggcaacca aacccataca tcgggattcc tataatacct tcgttggact ccctaacatg
+     6721 taggtggcgg aggggagata tacaatagaa cagataccag acaagacata atgggctaaa
+     6781 caagactaca ccaattacac tgcctcattg atggtggtac ataacgaact aatactgtag
+     6841 ccctagactt gatagccatc atcatatcga agtttcacta ccctttttcc atttgccatc
+     6901 tattgaagta ataataggcg catgcaactt cttttctttt tttttctttt ctctctcccc
+     6961 cgttgttgtc tcaccatatc cgcaatgaca aaaaaatgat ggaagacact aaaggaaaaa
+     7021 attaacgaca aagacagcac caacagatgt cgttgttcca gagctgatga ggggtatctc
+     7081 gaagcacacg aaactttttc cttccttcat tcacgcacac tactctctaa tgagcaacgg
+     7141 tatacggcct tccttccagt tacttgaatt tgaaataaaa aaaagtttgc tgtcttgcta
+     7201 tcaagtataa atagacctgc aattattaat cttttgtttc ctcgtcattg ttctcgttcc
+     7261 ctttcttcct tgtttctttt tctgcacaat atttcaagct ataccaagca tacaatcaac
+     7321 tccaagcttt gcaaagatgg ataaagcgga attaattccc gagcctccaa aaaagaagag
+     7381 aaaggtcgaa ttgggtaccg ccgccaattt taatcaaagt gggaatattg ctgatagctc
+     7441 attgtccttc actttcacta acagtagcaa cggtccgaac ctcataacaa ctcaaacaaa
+     7501 ttctcaagcg ctttcacaac caattgcctc ctctaacgtt catgataact tcatgaataa
+     7561 tgaaatcacg gctagtaaaa ttgatgatgg taataattca aaaccactgt cacctggttg
+     7621 gacggaccaa actgcgtata acgcgtttgg aatcactaca gg
+//

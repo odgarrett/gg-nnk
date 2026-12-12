@@ -5,8 +5,8 @@ Customizable script to generate list of NNK oligos for site saturation mutagenes
 The method for generating oligos follows some of the basic principles described in [Frei et al., 2025](https://www.nature.com/articles/s41551-025-01353-4) but with some optimizations.
 
 The basic principle is as follows:
-1. Split the sequence of interest into ~48 nt fragments.
-2. For each fragment, generate an oligo for each possible sequence where one of each codon is replaced with an NNK degenerate codon and for each possible sequence with a pair of codons replaced.
+1. Split the sequence of interest into fragments (default ~48 nt).
+2. For each fragment, generate oligos where one of each unique codon is replaced with an NNK degenerate codon and where each unique pair of codons is replaced.
 3. Reserve 4-nt regions of homology, optimized as overhangs for Golden Gate (GG) assembly.
 4. Repeat 1-3 more times with the fragmentation sites offset such that formerly constant 4-nt sites for GG are now mutated.
 
@@ -15,17 +15,19 @@ This library of oligos, when mixed with wild-type fragments at varied ratios, en
 ## Pipeline
 ### Setup
 To generate the oligos, we need to decide the following first:
-- WT sequence(s)
+- WT sequence
     - This is your baseline sequence designed for your expression system. 
-    - "sequence(s)" because you may use multiple alleles as a WT baseline, just know that the number of oligos will scale linearly.
 - Number of fragments / fragment length
-    - Frei et al. used 11-12 fragments of 48 nt for their 201 amino acid spike protein RBD. The more fragments you have, the more potential there is for mutation, but smaller proteins are likely less tolerant to mutations as they constitute a larger fraction of the protein.
+    - Frei et al. used 11-12 fragments of 48 nt for their 201 amino acid spike protein RBD. 
+    - More fragments at a given ratio in assembly = more mutations per assembled sequence
+    - More fragments = more regions with reduced diversity observed at GG junctions
+    - Fewer, larger fragments = more oligos to be purchased, may run into synthesis constraints
 - Number of sub-libraries
     - Frei et al. used 4 sub-libraries without much discussion why. In theory, you can achieve full coverage with 3 sub-libraries. At 2 sub-libraries, you lose double mutants where desired mutant codons fall within the homology for sub-library 1 and sub-library 2. 1 library creates complete dead zones at the homology sites. Choose what's best for your question and budget.
 - Candidate 4-nt homology site with optimal fidelity
     - Not all 4-nt GG overhangs are created equal. As you decide how to split up your protein, use [NEB's Ligase Fidelity Viewer](https://ligasefidelity.neb.com/viewset/run.cgi) to optimize for Golden Gate assembly efficiency. Note that you'll be assembling the sub-libraries separately, so it's only necessary to have high fidelity within sub-libraries.
 
-Once these have been decided, you should go into a DNA viewer software and plan out the fragments for each of your sub-libraries. Frei et al. experience reduced mutation coverage at the GG homology sites, so avoid placing these at critical residues if possible.
+Once these have been decided, you should go into a DNA viewer software and plan out the fragments for each of your sub-libraries. Frei et al. experienced reduced mutation coverage at the GG homology sites, so avoid placing these at critical residues if possible.
 
 When mapped, assemble your fragments into a spreadsheet with the following columns: 
 - library
@@ -38,13 +40,10 @@ When mapped, assemble your fragments into a spreadsheet with the following colum
     - 5' GG overhang. Overhang for fragment 1 is determined by your acceptor vector.
 - 3'-oh
     - 3' GG overhang. Overhang for last fragment is determined by your acceptor vector.
-- origin
-    - Identifier for origin sequence. Useful if you have different alleles.
 
 ### Mutant library generation
 1. Inputs:
     - Pandas Dataframe initialized from fragment spreadsheet.
-    - Dictionary mapping "origin" identifier to the full DNA sequence.
 2. For each fragment:
     1. Store wild-type oligo (these are included in the oligo pool order)
     2. Map the fragment to the reference sequence. Record its start position.
@@ -61,10 +60,10 @@ Frei et al. used oligos that only identified the different fragments, implying t
 
 However, by using the amplification handles as unique identifiers, we can have all the oligos synthesized in one pool, using PCR to separate out different libraries, mutants, and fragments.
 
-To be able to uniquely amplify by fragment, sub-library, and number of mutations, we can create a primer matrix, where the forward primer identifies the fragment (and optionally, origin) and the reverse primer identifies the sub-library and number of mutations. In the case of the AVR-Pik NNK library, I achieve 63 possible products (frag. 1-7, sub-lib. 1-3, 0-2 mut.) with 15 primers.
+To be able to uniquely amplify by fragment, sub-library, and number of mutations, we can create a primer matrix, where the forward primer identifies the fragment and the reverse primer identifies the sub-library and number of mutations. In the case of the AVR-Pik NNK library, I achieve 63 possible products (frag. 1-7, sub-lib. 1-3, 0-2 mut.) with 15 primers.
 
 To generate the handles, I do the following:
-1. Establish handle parameters: length, Tm, Polymerase (I use Phusion HF) type.
+1. Establish handle parameters: length, Tm, Polymerase (I use Q5) type.
 2. Generate a random handle candidate with an initial guess at GC content.
 3. Check for orthogonality, rejecting if there's a shared 8-mer or >75% sequence identity.
 4. Use NEB Tm Calculator API to retrieve Tm of candidate handle for polymerase of interest.
