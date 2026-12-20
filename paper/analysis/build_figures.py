@@ -351,8 +351,8 @@ def build_figure5(
     gm_high_metrics: dict,
 ) -> dict:
     """Build Figure 5 (A: N_eff, B: Sampling Occupancy, C: Cost-per-Unit-of-Information Phase Diagram)."""
-    # Occupancy curves on AVR-PikD (1,748 possible single AA substitutions)
-    n_grid = np.logspace(2, 6, 120)
+    # Occupancy curves on AVR-PikD (1,748 possible single AA substitutions) out to modern NGS depth (10^10)
+    n_grid = np.logspace(2, 10, 220)
     p_nnk = single_mutant_probability_vector(pikd_seq, mode="NNK")
     p_gm_med = single_mutant_probability_vector(pikd_seq, mode="epPCR", spectrum=MUTAZYME_II_SPECTRUM, nt_mut_rate=0.007)
     p_gm_hi = single_mutant_probability_vector(pikd_seq, mode="epPCR", spectrum=MUTAZYME_II_SPECTRUM, nt_mut_rate=0.016)
@@ -394,7 +394,7 @@ def build_figure5(
 
     fig, axes = plt.subplots(
         1, 3, figsize=(16.6, 5.0),
-        gridspec_kw={"width_ratios": [0.95, 1.05, 1.38]},
+        gridspec_kw={"width_ratios": [0.95, 1.08, 1.38]},
         constrained_layout=True,
     )
 
@@ -423,8 +423,18 @@ def build_figure5(
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-    # Panel B: Expected unique AA substitution coverage vs screened clones
+    # Panel B: Expected unique AA substitution coverage vs screened clones (10^2 to 10^10)
     ax = axes[1]
+    for depth_x, depth_lbl in [
+        (5e4, "Amplicon-EZ"),
+        (1e7, "MiSeq"),
+        (1e9, "NovaSeq"),
+    ]:
+        ax.axvline(depth_x, color="#cbd5e0", linestyle=":", linewidth=1.0, zorder=0)
+        ax.text(
+            depth_x, 102.2, depth_lbl,
+            ha="center", va="bottom", fontsize=7.0, color="#4a5568",
+        )
     ax.semilogx(n_grid, u_nnk, color="#2b6cb0", linewidth=2.4, label="NNK-GGA (empirical yield 63%)")
     ax.semilogx(n_grid, u_gm_hi, color="#38a169", linewidth=2.0, linestyle="-", label="GeneMorph II High (16 mut/kb)")
     ax.semilogx(n_grid, u_gm_med, color="#68d391", linewidth=2.0, linestyle="--", label="GeneMorph II Med (7 mut/kb)")
@@ -434,17 +444,20 @@ def build_figure5(
     ax.annotate(
         "AVR-Pik NNK\n(99.9% @ 39k)",
         xy=(avr_metrics["total_reads"], 99.89),
-        xytext=(4.5e3, 84),
+        xytext=(1.5e2, 85),
         arrowprops=dict(arrowstyle="->", color="#1a365d", lw=1.1),
-        fontsize=8,
+        fontsize=7.6,
         color="#1a365d",
         fontweight="bold",
     )
+    ax.set_xlim(1e2, 1.3e10)
+    ax.set_xticks([1e2, 1e4, 1e6, 1e8, 1e10])
     ax.set_xlabel("Screened / sequenced clones (N)")
     ax.set_ylabel("Expected single-AA coverage (%)")
-    ax.set_ylim(0, 105)
-    ax.set_title("B. Sampling Efficiency & Single-nt Ceiling")
-    ax.legend(frameon=False, fontsize=7.6, loc="lower right")
+    ax.set_ylim(0, 111)
+    ax.set_yticks([0, 20, 40, 60, 80, 100])
+    ax.set_title("B. Sampling Efficiency Across NGS Depths")
+    ax.legend(frameon=True, facecolor="white", framealpha=0.88, edgecolor="none", fontsize=7.1, loc="lower right")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
@@ -482,8 +495,9 @@ def build_figure5(
     # Literature-grounded screening campaign cost benchmarks (from screening_cost_benchmarks.csv)
     bench_lines = [
         ("fads_ngs", "Droplet FADS + NGS (Agresti 2010)", 1.08, "bottom", "#742a2a"),
-        ("cdna_display_dms", "cDNA display / DMS (Tsuboyama 2023)", 1.07, "bottom", "#1a365d"),
-        ("usortm_arrayed", "Arrayed uSort-M 1k / Plate+evSeq (Olivas 2026)", 0.91, "top", "#0b3d91"),
+        ("cdna_display_dms", "cDNA display / DMS (Tsuboyama 2023)", 0.91, "top", "#1a365d"),
+        ("ysd_facs_ngs", "YSD + FACS + NGS (Starr 2020; Adams 2016)", 1.05, "bottom", "#1a365d"),
+        ("usortm_arrayed", "Arrayed uSort-M 1k / Plate+evSeq (Olivas 2026)", 1.09, "bottom", "#0b3d91"),
         ("mammalian_elisa_plate", "Mammalian multiwell / ELISA (Lee 2023)", 1.08, "bottom", "#0b3d91"),
         ("purified_mammalian_biophys", "Purified protein / SPR panel (Rasi 2022)", 1.08, "bottom", "#0b3d91"),
     ]
@@ -492,8 +506,8 @@ def build_figure5(
         ax.axhline(y_val, color="#2d3748", linestyle=(0, (3, 3)), linewidth=0.8, alpha=0.52)
         ax.text(
             317, y_val * y_mult, lbl,
-            ha="right", va=va_align, fontsize=7.0, color=col, fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.78),
+            ha="right", va=va_align, fontsize=6.9, color=col, fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.80),
         )
 
     # Subtle region cues in open corners

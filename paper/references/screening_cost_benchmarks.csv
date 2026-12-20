@@ -2,6 +2,7 @@ id,modality,short_label,scale_variants,cost_low_usd,cost_high_usd,anchor_usd,tar
 fads_ngs,Droplet microfluidics (FADS) + pooled NGS,Droplet FADS + NGS,"1e6-5e7",200,800,500,,Agresti et al. (2010) PNAS; Wittmann et al. (2022) ACS Synth. Biol.,10.1073/pnas.0910781107
 y2h_ngs_avrpik,Pooled Y2H + Illumina NGS (AVR-Pik campaign),This study: Y2H + NGS,26000,2610,2610,2610,92,This study (12x200mL media + 36 minipreps + 72 Q5 PCRs + $2100 NGS),empirical
 cdna_display_dms,cDNA display proteolysis / pooled DMS + NGS,Pooled DMS / cDNA display,"1e4-9e5",2000,5000,3500,,Tsuboyama et al. (2023) Nature,10.1038/s41586-023-06328-6
+ysd_facs_ngs,Yeast surface display (YSD) + multi-bin FACS + NGS (Tite-Seq / DMS),YSD + FACS + NGS,"1e4-1e6",2500,8000,4800,201,Starr et al. (2020) Cell; Adams et al. (2016) eLife,10.1016/j.cell.2020.08.012
 usortm_arrayed,FACS clonal arraying + barcoded Nanopore (uSort-M; 1k clones),Arrayed clonal (uSort-M 1k),1000,6000,6600,6600,,Olivas et al. (2026) ACS Synth. Biol.,10.1021/acssynbio.6c00404
 robotic_plate_evseq,Robotic 96/384-well enzyme screen (10k wells) + evSeq/LevSeq,Robotic plate + evSeq (10k),10000,4000,10000,6600,,Agresti et al. (2010) PNAS; Wittmann et al. (2022); Long et al. (2025),10.1021/acssynbio.1c00592
 mammalian_elisa_plate,Mammalian multiwell / commercial 96-well ELISA (1k-10k),Mammalian plate / ELISA,"1e3-1e4",10000,50000,25000,,Lee et al. (2023) Biochemistry; Jiang et al. (2022) Anal. Chim. Acta,10.1021/acs.biochem.2c00357
