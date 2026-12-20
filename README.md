@@ -55,7 +55,7 @@ gg-nnk qc \
   --name AVR-Pik_NNK -o outputs/qc_avrpik
 ```
 
-All CLI subcommands support `--json` for structured machine-readable output. See [`AGENTS.md`](AGENTS.md) if you are running `gg-nnk` with an AI coding agent, and [`PROTOCOL.md`](PROTOCOL.md) for the companion bench protocol.
+All CLI subcommands support `--json` for structured machine-readable output. See [`CODE_WALKTHROUGH.md`](CODE_WALKTHROUGH.md) for a step-by-step code & algorithm audit guide, [`AGENTS.md`](AGENTS.md) if you are running `gg-nnk` with an AI coding agent, and [`PROTOCOL.md`](PROTOCOL.md) for the companion bench protocol.
 
 ---
 
@@ -73,9 +73,10 @@ Three focused Jupyter notebooks wrap the exact same Python API:
 
 ```text
 ├── pyproject.toml           # Packages ONLY src/gg_nnk/ (lean install)
+├── CODE_WALKTHROUGH.md      # Full step-by-step code logic & algorithm audit guide
 ├── AGENTS.md                # Guide for AI coding agents using `gg-nnk`
 ├── PROTOCOL.md              # Wet-lab bench protocol
-├── src/gg_nnk/           # Core reusable library & CLI (zero study hardcoding)
+├── src/gg_nnk/              # Core reusable library & CLI (zero study hardcoding)
 ├── notebooks/               # User-facing 3-notebook workflow
 ├── examples/                # Ready-to-run configs (avr_pik & lrr_targeted)
 ├── tests/                   # Automated pytest suite
