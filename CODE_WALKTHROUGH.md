@@ -72,137 +72,124 @@ Suppose a 6-nt window across an NNK codon and neighboring WT bases reads `"KAGAC
 
 **Lines 91–128 — `EnzymeSpec` and `ENZYMES`:**
 `@dataclass(frozen=True)` (line 91) turns `EnzymeSpec` into a lightweight read-only record so no downstream function can accidentally overwrite `BsaI`'s recognition sequence. Each preset stores:
-* `site_f` (`GGTCTC`) and `site_r` (`GAGACC`, its reverse complement — stored explicitly so we never have to recompute it inside tight loops).
-* `spacer_len` (`1` nt between recognition site and cut site) and `overhang_len` (`4` nt sticky end).
-* `fidelity_file`: the filename inside `src/gg_nnk/data/` holding Pryor et al. (2020)'s empirical ligation counts for that enzyme (`BsmBI` and `Esp3I` are isoschizomers so both point to `bsmbi_pryor2020.csv.gz`).
+* `site_f` and `site_r` (e.g., `GGTCTC` / `GAGACC` for BsaI, `GAAGAC` / `GTCTTC` for BbsI, `GCTCTTC` / `GAAGAGC` for SapI — stored explicitly so we never recompute reverse complements inside tight loops).
+* `spacer_len` (`1` nt for BsaI/BsmBI/Esp3I/SapI; `2` nt for BbsI `GAAGAC(2/6)`) and `overhang_len` (`4` nt for BsaI/BsmBI/Esp3I/BbsI; `3` nt for SapI `GCTCTTC(1/4)`).
+* `fidelity_file`: the exact Pryor et al. (2020) matrix bundled in `src/gg_nnk/data/` — all five enzymes from S1–S5 Tables have their own dedicated matrices (`bsai_pryor2020.csv.gz`, `bsmbi_pryor2020.csv.gz`, `esp3i_pryor2020.csv.gz`, `bbsi_pryor2020.csv.gz`, and 64×64 `sapi_pryor2020.csv.gz`).
 
-**Lines 131–136 — Case-insensitive lookup (`get_enzyme`):**
-Users inevitably type `"bsai"`, `"BsaI"`, or `"BsaI "` in YAML files. Comparing `key.lower() == name.strip().lower()` prevents frustrating typos while raising a clear list of supported enzymes if someone asks for an unbundled enzyme.
+**Lines 146–164 — Case-insensitive lookup and commercial aliases (`_ENZYME_ALIASES`, `get_enzyme`):**
+Users often write `"bsai"`, `"BsaI-HFv2"`, `"BsmBI-v2"`, `"BbsI-HF"`, `"BpiI"`, or `"LguI"` in YAML files. `_ENZYME_ALIASES` maps commercial names and isoschizomers cleanly onto the five canonical `ENZYMES` presets, raising a clear list of supported enzymes on typos.
 
-### Configuration Models and Input Parsers (Lines 139–292)
+### Configuration Models and Input Parsers (Lines 167–331)
 
-**Lines 139–178 — `PrimerConfig` and `DesignConfig`:**
-All user settings live in two nested dataclasses (`PrimerConfig` for the `primers:` block, `DesignConfig` for everything else). Using `field(default_factory=...)` on lines 167 and 175 is a key Python best practice: mutable defaults like lists or sub-objects must never be assigned directly (`protected_residues: list[int] = []`) because Python would share the same list object across separate `DesignConfig` instances. `base_dir` (line 177) remembers the folder where `design.yaml` lives so relative paths inside the YAML work regardless of what directory you run the command from.
+**Lines 167–218 — `PrimerConfig`, `DesignConfig`, and `resolve_spacer`:**
+All user settings live in two nested dataclasses (`PrimerConfig` for the `primers:` block, `DesignConfig` for everything else). Using `field(default_factory=...)` on lines 196 and 204 prevents Python from sharing mutable lists across separate `DesignConfig` instances. `base_dir` (line 206) remembers the folder containing `design.yaml` so relative file paths work from any working directory.
+* `resolve_spacer()` (lines 208–218) lets users omit `spacer:` in `design.yaml`: if `self.spacer is None`, it automatically builds `"A" * spec.spacer_len` (`"A"` for 1-nt spacer enzymes, `"AA"` for BbsI), while still validating any explicitly provided spacer against `spec.spacer_len`.
 
-**Lines 179–204 — YAML I/O and path resolution (`from_yaml`, `to_yaml`, `resolve_path`):**
-* `from_yaml` (lines 180–187) calls `Path(path).resolve()` to get an absolute path, loads YAML via `yaml.safe_load`, pops the nested `primers` dictionary out first so it can instantiate `PrimerConfig(**primers_raw)`, and then passes the remaining keys into `DesignConfig(..., base_dir=cfg_path.parent)`.
-* `to_yaml` (lines 189–194) strips `base_dir` before writing so saved configs remain portable across computers.
-* `resolve_path` (lines 196–203) checks whether a path is relative (`not p.is_absolute()`) and joins it to `self.base_dir` when present.
+**Lines 220–244 — YAML I/O and path resolution (`from_yaml`, `to_yaml`, `resolve_path`):**
+* `from_yaml` (lines 220–228) calls `Path(path).resolve()`, loads YAML via `yaml.safe_load`, pops the nested `primers` dictionary out first so it can instantiate `PrimerConfig(**primers_raw)`, and passes the remaining keys into `DesignConfig(..., base_dir=cfg_path.parent)`.
+* `to_yaml` (lines 230–235) strips `base_dir` before writing so saved configs remain portable.
+* `resolve_path` (lines 237–244) resolves relative paths against `self.base_dir`.
 
-**Lines 205–242 — Loading the target CDS (`resolve_sequence`):**
+**Lines 246–283 — Loading the target CDS (`resolve_sequence`):**
 Biologists supply sequences in many ways: pasted straight into YAML, as a FASTA file, as a GenBank plasmid with an annotated feature, or as a bare text file. `resolve_sequence` handles all four cleanly:
-* Lines 212–214 strip whitespace and test `re.fullmatch(r"[ACGT]+", cleaned_inline) and len(cleaned_inline) >= 12`. If it is purely DNA bases of at least 4 codons, treat it as an inline sequence; otherwise treat it as a file path (lines 216–218).
-* Lines 219–238 branch on file extension: FASTA uses `next(SeqIO.parse(..., "fasta"))`; GenBank uses `SeqIO.read(..., "genbank")`, and if `self.feature_label` is set (lines 225–234), searches `record.features` checking both `"label"` (SnapGene/Benchling convention) and `"gene"` qualifiers, then calls `matches[0].extract(record.seq)` — which automatically reverse-complements the feature if it sits on the minus strand!
-* Lines 240–241 enforce the hard biological rule that the coding sequence must be a whole number of codons (`len(seq) % 3 == 0`).
+* Lines 253–255 strip whitespace and test `re.fullmatch(r"[ACGT]+", cleaned_inline) and len(cleaned_inline) >= 12`. If it is purely DNA bases of at least 4 codons, treat it as an inline sequence; otherwise treat it as a file path (lines 257–259).
+* Lines 260–279 branch on file extension: FASTA uses `next(SeqIO.parse(..., "fasta"))`; GenBank uses `SeqIO.read(..., "genbank")`, and if `self.feature_label` is set (lines 266–275), searches `record.features` checking both `"label"` (SnapGene/Benchling convention) and `"gene"` qualifiers, then calls `matches[0].extract(record.seq)` — which automatically reverse-complements the feature if it sits on the minus strand!
+* Lines 281–282 enforce the hard biological rule that the coding sequence must be a whole number of codons (`len(seq) % 3 == 0`).
 
-**Lines 244–277 — Translating `mutable_sites` into 0-indexed codons (`resolve_mutable_codons`):**
+**Lines 285–318 — Translating `mutable_sites` into 0-indexed codons (`resolve_mutable_codons`):**
 This is where external **1-indexed** residue numbering is converted once and for all into internal **0-indexed** Python indices:
-* Lines 247–248: `"all"` (or `None`) returns `list(range(n_codons))`.
-* Lines 250–255: If `spec` is a string, strip spaces and check whether it looks like a residue-by-residue mask of exact length `n_codons` (`set(stripped).issubset({".", "-", "X", "x", "1", "0"})`). If so, return `[i for i, ch in enumerate(stripped) if ch in {"X", "x", "1"}]` (already 0-indexed!). Otherwise split on commas into tokens like `["2-5", "10"]`.
-* Lines 259–277: Loop over tokens using a `set` (`indices`) to automatically deduplicate overlapping ranges. Each integer `tok` becomes `tok - 1`; each range `"lo-hi"` adds `range(lo - 1, hi)` (remember Python's `range(a, b)` stops at `b - 1`, so `range(lo - 1, hi)` includes `lo - 1` through `hi - 1` inclusive — i.e., 1-indexed `lo` through `hi` inclusive!). Every value is bounds-checked against `1..n_codons` before returning `sorted(indices)`.
+* Lines 288–289: `"all"` (or `None`) returns `list(range(n_codons))`.
+* Lines 291–296: If `spec` is a string, strip spaces and check whether it looks like a residue-by-residue mask of exact length `n_codons` (`set(stripped).issubset({".", "-", "X", "x", "1", "0"})`). If so, return `[i for i, ch in enumerate(stripped) if ch in {"X", "x", "1"}]` (already 0-indexed!). Otherwise split on commas into tokens like `["2-5", "10"]`.
+* Lines 300–318: Loop over tokens using a `set` (`indices`) to automatically deduplicate overlapping ranges. Each integer `tok` becomes `tok - 1`; each range `"lo-hi"` adds `range(lo - 1, hi)` (Python's `range(a, b)` stops at `b - 1`, so `range(lo - 1, hi)` includes 1-indexed `lo` through `hi` inclusive). Every value is bounds-checked against `1..n_codons` before returning `sorted(indices)`.
 
-**Lines 279–291 — Per-site degenerate codon map (`resolve_codon_map`):**
-If `degenerate_codon` is a plain string like `"NNK"`, line 284 assigns it to every mutable codon. If the user passed a YAML dictionary (e.g., `{default: NNK, 45: NDT, 46: VNK}`), lines 285–290 look up `c + 1` (checking both integer and string keys, because YAML parsers sometimes leave keys as strings) and fall back to `"default"`.
+**Lines 320–331 — Per-site degenerate codon map (`resolve_codon_map`):**
+If `degenerate_codon` is a plain string like `"NNK"`, line 325 assigns it to every mutable codon. If the user passed a YAML dictionary (e.g., `{default: NNK, 45: NDT, 46: VNK}`), lines 326–331 look up `c + 1` (checking both integer and string keys) and fall back to `"default"`.
 
-### Report Dataclasses (Lines 294–351)
+### Report Dataclasses (Lines 334–390)
 
-**Lines 294–351 — `TypeIISHazard`, `QCIssue`, and `QCReport`:**
-These three dataclasses structure validation output so both humans (`summary_text()`, lines 340–350) and downstream scripts/AI agents (`to_dict()` / `to_json()`, lines 329–338) see the exact same fields. Notice `QCIssue` separates `severity` (`"error"` vs `"warning"`), `check` (machine-readable category like `"type_iis_nnk"`), `message` (human explanation), and `details` (extra structured context like codon list and cleavage fraction).
+**Lines 334–390 — `TypeIISHazard`, `QCIssue`, and `QCReport`:**
+These three dataclasses structure validation output so both humans (`summary_text()`, lines 380–390) and downstream scripts/AI agents (`to_dict()` / `to_json()`, lines 369–378) see the exact same fields. Notice `QCIssue` separates `severity` (`"error"` vs `"warning"`), `check` (machine-readable category like `"type_iis_nnk"`), `message` (human explanation), and `details` (extra structured context like codon list and cleavage fraction).
 
 ---
 
 ## Fragment Splitting, Staggering, and Overhang Optimization: `src/gg_nnk/design.py`
 
-Open [`src/gg_nnk/design.py`](src/gg_nnk/design.py). This is the algorithmic heart of library planning. The biological problem: chop a coding sequence of length $L$ into short fragments (so the final oligos with handles + BsaI sites stay under `max_oligo_length_nt`, e.g., 160 nt) while choosing 4-nt overhangs that (1) never clash in a one-pot T4 ligation reaction, (2) ligate efficiently, and (3) preserve 100% single and pairwise codon mutability.
+Open [`src/gg_nnk/design.py`](src/gg_nnk/design.py). This is the algorithmic heart of library planning. The biological problem: chop a coding sequence of length $L$ into short fragments (so the final oligos with handles + enzyme sites stay under `max_oligo_length_nt`, e.g., 160 nt) while choosing overhangs (4-nt for BsaI/BsmBI/Esp3I/BbsI or 3-nt for SapI) that never clash in a one-pot T4 ligation reaction, ligate efficiently, and preserve 100% single and pairwise codon mutability.
 
 ### Loading and Caching the Pryor et al. (2020) Ligation Data (Lines 16–46)
 
 **Lines 16–25 — `load_fidelity_matrix`:**
-Reads the gzipped $256 \times 256$ CSV bundled inside `src/gg_nnk/data/` via `importlib.resources` (the modern Python way to load package data reliably whether the package is installed editable or from a wheel). `@lru_cache(maxsize=4)` (line 16) means Python keeps the parsed DataFrame in memory after the first call instead of re-reading and decompressing the file thousands of times during overhang search.
+Reads the gzipped Pryor 2020 matrix (`256 × 256` for 4-nt enzymes or `64 × 64` for 3-nt SapI) bundled inside `src/gg_nnk/data/` via `importlib.resources`. `@lru_cache(maxsize=8)` (line 16) caches all five enzymes in memory after first load so overhang search never re-reads disk.
 
 **Lines 28–39 — Pre-indexed NumPy lookup (`_load_fast_fidelity`):**
 During overhang search, `score_overhang_set` gets called tens of thousands of times. Doing `df.loc[...]` in pandas on every call takes milliseconds; indexing a raw `float64` NumPy array takes microseconds (~500× faster). So `_load_fast_fidelity` converts the DataFrame once into:
-1. `mat`: raw $256 \times 256$ `float64` NumPy array (line 34).
-2. `oh_to_idx`: dictionary mapping each 4-mer string to its integer row/column index `0..255` (line 33).
-3. `eff_map`: normalized Watson-Crick ligation efficiency for every 4-mer (lines 35–38). It computes the median on-target ligation count across all 240 non-palindromic overhangs (`o != rev_comp(o)`) and divides each overhang's on-target count `mat[i, rc_idxs[i]]` by that median. An overhang with `eff_map = 1.2` ligates 20% better than the median 4-mer; an overhang like `TTTT` with `eff_map = 0.25` is sluggish and gets avoided as a tie-breaker.
+* `mat`: raw $N \times N$ `float64` NumPy array (line 34).
+* `oh_to_idx`: dictionary mapping each overhang string to its integer index (line 33).
+* `eff_map`: normalized Watson-Crick ligation efficiency for every overhang (lines 35–38), computed by dividing each overhang's on-target count `mat[i, rc_idxs[i]]` by the median across all non-palindromic overhangs (`o != rev_comp(o)`). Sluggish overhangs like `TTTT` score low and get avoided as tie-breakers.
 
 **Lines 42–45 — `is_palindrome`:**
-A 4-nt overhang is palindromic if it equals its own reverse complement (e.g., `GATC`, `AATT`, `CATG`). Two fragments carrying the same palindromic end will self-ligate head-to-head instead of joining to the next fragment, so palindromes are banned immediately.
+An overhang is palindromic if it equals its own reverse complement (e.g., `GATC`, `AATT`, `CATG`). Two fragments carrying the same palindromic end self-ligate head-to-head instead of joining the next fragment, so palindromes are banned immediately. (Odd-length 3-nt SapI overhangs can never be palindromic, so `is_palindrome` cleanly returns `False` for all 64 3-mers.)
 
-### Scoring a Set of Overhangs in One Tube (Lines 48–121)
+### Scoring a Set of Overhangs in One Tube (Lines 48–126)
 
-**Lines 48–102 — `score_overhang_set`:**
+**Lines 48–108 — `score_overhang_set`:**
 Suppose one Golden Gate tube contains fragments exposing overhangs $S = \{\text{AATG}, \text{GAGA}, \dots, \text{GCTT}\}$. Because DNA is double-stranded, cutting each junction exposes **both** the top-strand overhang $o$ and its reverse complement $\text{rc}(o)$ on the opposing fragment.
-* **Lines 65–74 — Instant disqualification pass:** Walks `oh_list`, maintaining a set `seen` of all exposed 4-mers (`o` and `rc_o`). If `o == rc_o` (palindrome) OR `o in seen` OR `rc_o in seen` (two junctions share an overhang or one is the reverse complement of another), the reaction cannot assemble uniquely — return `0.0` immediately.
-* **Lines 76–88 — Fast NumPy path (when `matrix is None`):** Converts `seen` into an integer index array `pool_idxs` of length $2|S|$. Then for each junction pair `(o, rc_o)`:
-  * `correct = mat[i_f, i_r] + mat[i_r, i_f]` (line 83) sums on-target Watson-Crick ligation counts in both matrix orientations for exact symmetry.
-  * `denom = mat[i_f, pool_idxs].sum() + mat[i_r, pool_idxs].sum()` (line 84) sums *every* ligation event involving either end of that junction against *every* exposed end floating in the same tube (`pool_idxs`).
-  * `fidelity *= correct / denom` (line 87) multiplies the per-junction fidelity across all junctions, matching the Potapov (2018) / Pryor (2020) NEB Ligase Fidelity formula. If any junction has zero denominator or zero correct counts, returns `0.0`.
-* **Lines 90–102 — Custom DataFrame path:** Identical math if a caller passes a custom `matrix` DataFrame directly.
+* **Lines 65–74 — Instant disqualification pass:** Walks `oh_list`, maintaining a set `seen` of all exposed overhangs (`o` and `rc_o`). If `o == rc_o` (palindrome) OR `o in seen` OR `rc_o in seen` (duplicate or reverse-complement clash), returns `0.0` immediately.
+* **Lines 76–94 — Fast NumPy path (when `matrix is None`):** First checks that every overhang in `seen` exists in `oh_to_idx` (lines 78–83 — catching e.g. 4-nt overhangs accidentally passed to 3-nt `SapI` with a clear `ValueError`!). Converts `seen` into an integer index array `pool_idxs` of length $2|S|$. Then for each junction pair `(o, rc_o)`:
+  * `correct = mat[i_f, i_r] + mat[i_r, i_f]` (line 89) sums on-target Watson-Crick ligation counts in both matrix orientations for symmetry.
+  * `denom = mat[i_f, pool_idxs].sum() + mat[i_r, pool_idxs].sum()` (line 90) sums *every* ligation event involving either end of that junction against *every* exposed end floating in the same tube (`pool_idxs`).
+  * `fidelity *= correct / denom` (line 93) multiplies the per-junction fidelity across all junctions, matching the Potapov (2018) / Pryor (2020) NEB Ligase Fidelity formula.
+* **Lines 96–108 — Custom DataFrame path:** Identical math if a caller passes a custom `matrix` DataFrame directly.
 
-**Lines 105–120 — `overhang_ligation_efficiency`:**
-Returns the normalized Watson-Crick efficiency from `eff_map` (fast path, lines 112–114) or computes it directly from a custom `matrix` (lines 115–120).
+**Lines 111–126 — `overhang_ligation_efficiency`:**
+Returns the normalized Watson-Crick efficiency from `eff_map` (fast path, lines 118–120) or computes it directly from a custom `matrix` (lines 121–126).
 
-### Evaluating Single and Pairwise Codon Coverage (Lines 123–194)
+### Evaluating Single and Pairwise Codon Coverage (Lines 129–199)
 
-**Lines 123–134 — `FragmentPlan` dataclass:**
+**Lines 129–139 — `FragmentPlan` dataclass:**
 Packages the planned `fragments_df` together with its summary metadata (`sublibrary_fidelities`, `n_sublibraries`, `mode`, `single_codon_coverage`, `pairwise_codon_coverage`, `uncovered_codons`).
 
-**Lines 136–193 — `evaluate_fragment_plan_coverage`:**
-How do we mathematically verify that our staggered junctions leave zero blind spots?
-* **Lines 154–174 — Per-sublibrary mutable codon walk:** For each `library` grouped in order of `frag`, initializes a nucleotide cursor `pos = 0` and walks fragment by fragment:
-  * For every fragment after fragment 1 (`idx_in_lib > 0`, line 161), advances `pos += 4` to skip over the 4-nt internal overhang that sits *between* fragments in the CDS.
-  * Checks `ref_u[pos:end] == mseq` (line 164) — acting as a built-in alignment sanity check.
-  * Loops `for nt in range(pos, end - 2)` (lines 168–172). Why `end - 2`? Because a complete 3-nt codon starting at `nt` occupies `[nt, nt + 1, nt + 2]`, so the last possible start index inside `[pos, end)` is `end - 3` (which is where `range(pos, end - 2)` stops!). Checking `nt % 3 == 0` ensures we only count complete, in-frame codons that do not overlap either neighboring 4-nt overhang.
-* **Lines 176–178 — Single-codon coverage:** Unions the sets across all sub-libraries (`set().union(*lib_mutable.values())`). Any mutable codon missing from that union is reported in `uncovered`.
-* **Lines 180–193 — Pairwise co-mutability coverage:** Loops over every unordered pair `(c1, c2)` of mutable codons (`i` from `0..M-1`, `c2` from `m_list[i+1:]`) and checks `any((c1 in s and c2 in s) for s in lib_sets)` — i.e., is there at least one sub-library in which *both* `c1` and `c2` are unobstructed and can therefore be mutated together (whether on the same fragment or across two fragments during Golden Gate assembly)?
+**Lines 142–199 — `evaluate_fragment_plan_coverage`:**
+Verifies that staggered junctions leave zero blind spots:
+* **Lines 160–180 — Per-sublibrary mutable codon walk:** For each `library` grouped in order of `frag`, initializes a nucleotide cursor `pos = 0` and walks fragment by fragment:
+  * For every fragment after fragment 1 (`idx_in_lib > 0`, line 167), advances `pos += len(str(row["5'-oh"]))` to skip over the internal overhang (`4` nt or `3` nt for SapI) that sits *between* fragments in the CDS.
+  * Checks `ref_u[pos:end] == mseq` (line 170) as an alignment sanity check.
+  * Loops `for nt in range(pos, end - 2)` (lines 174–178). Because a complete 3-nt codon starting at `nt` occupies `[nt, nt + 1, nt + 2]`, the last valid start inside `[pos, end)` is `end - 3` (where `range(pos, end - 2)` stops). Checking `nt % 3 == 0` counts only intact, in-frame codons that do not touch either flanking overhang.
+* **Lines 182–199 — Single and pairwise coverage:** Unions per-sublibrary sets for `single_cov`, then checks every unordered pair `(c1, c2)` of mutable codons for `any((c1 in s and c2 in s) for s in lib_sets)` to confirm at least one sub-library allows both sites to mutate simultaneously.
 
-### Turning Cut Coordinates into Fragment Rows (Lines 196–227)
+### Turning Cut Coordinates into Fragment Rows (Lines 202–235)
 
-**Lines 196–227 — `_build_sublibrary_rows`:**
-Given a sorted list of internal 4-nt overhang start positions `cut_positions = [c_1, c_2, ..., c_{F-1}]`, there are `n_frags = len(cut_positions) + 1` fragments:
-* **Line 208 (`start`):** Fragment 0 starts at `0` (because `vec_5p` lies *outside* the CDS). Fragment `f_idx > 0` starts at `cut_positions[f_idx - 1] + 4` (right after its 4-nt `5'-oh`).
-* **Line 209 (`end`):** The last fragment ends at `len(ref_seq)` (because `vec_3p` lies *outside* the CDS). Earlier fragments end at `cut_positions[f_idx]` (right before their 4-nt `3'-oh`).
-* **Lines 210–211 (`oh_5`, `oh_3`):** External ends use `vec_5p` / `vec_3p`; internal ends slice the 4 bases directly out of `ref_seq`.
-* **Lines 214–224 (`is_constant`):** Counts how many target mutable codons fall inside `[start, end)`. If zero (common in conserved stretches of a targeted LRR design), marks `is_constant = True`.
+**Lines 202–235 — `_build_sublibrary_rows`:**
+Given sorted internal overhang start positions `cut_positions = [c_1, ..., c_{F-1}]` and `overhang_len` (`4` or `3`):
+* **Line 215 (`start`):** Fragment 0 starts at `0` (external `vec_5p` lies outside the CDS); subsequent fragments start at `cut_positions[f_idx - 1] + oh_len`.
+* **Line 216 (`end`):** The last fragment ends at `len(ref_seq)` (external `vec_3p` lies outside the CDS); earlier fragments end at `cut_positions[f_idx]`.
+* **Lines 217–218 (`oh_5`, `oh_3`):** External ends use `vec_5p` / `vec_3p`; internal ends slice `oh_len` bases directly out of `ref_seq`.
+* **Lines 221–231 (`is_constant`):** Marks fragments containing zero mutable codons as constant (useful in targeted LRR designs).
 
-### Searching for High-Fidelity Overhang Combinations (Lines 230–279)
+### Searching for High-Fidelity Overhang Combinations (Lines 238–287)
 
-**Lines 230–278 — `_beam_select_cuts`:**
-Think about why a naive left-to-right greedy picker fails: you might pick the single nicest overhang at cut 1, the nicest compatible one at cut 2, and then at cut 5 discover every overhang near cut 5 clashes with cut 1! Exhaustively testing every combination across 15 cuts ($14^{15}$ combinations) is impossible.
-The clean middle ground is **keeping the top `beam_width` (60) partial overhang sets at every step**:
-* **Line 246:** Starts with one empty partial choice: `beams = [(1.0, 1.0, [])]`, where each tuple holds `(cumulative_fidelity, worst_single_overhang_efficiency, chosen_cut_positions)`.
-* **Lines 248–275:** Walks cut window by cut window (`k = 0 .. K-1`):
-  * For every surviving partial solution in `beams`, tries every candidate position `pos` in the next `window` (lines 251–269):
-    * Computes `frag_len = pos - prev_end` (line 255) and skips if the resulting fragment would be too short (`< min_frag_nt`) or too long (`> max_frag_nt`, which would exceed the oligo length limit).
-    * On the final cut (`is_last`, lines 258–261), also checks `tail_len = len(ref_seq) - (pos + 4)` so the final fragment respects the exact same length bounds.
-    * Rejects palindromes (`is_palindrome(oh)`, line 263).
-    * Scores the expanded overhang set `used_ohs + [oh]` with `score_overhang_set` (line 265) — notice `used_ohs` always includes `vec_5p` and `vec_3p` (line 253) so internal overhangs can never clash with the vector!
-    * Tracks `min(prev_min_eff, eff)` (line 269) — tracking the *weakest* overhang in the set rather than the average prevents one terrible bottleneck overhang from hiding behind five great ones.
-  * **Lines 274–275:** Sorts all expanded partial solutions by `(round(fidelity, 5), min_eff)` descending — rounding fidelity to 5 decimals means two `1.00000`-fidelity sets break ties cleanly by ligation efficiency — and trims back to the top 60 (`next_beams[:beam_width]`).
-* **Lines 277–278:** After the last window, `beams[0]` is the highest-fidelity, highest-bottleneck-efficiency overhang set found.
+**Lines 238–287 — `_beam_select_cuts`:**
+Reads `oh_len = get_enzyme(enzyme).overhang_len` (line 249) and walks left-to-right across cut windows while keeping the **top `beam_width` (60) partial overhang sets** at every step:
+* Starts with `beams = [(1.0, 1.0, [])]` storing `(cumulative_fidelity, worst_single_overhang_efficiency, chosen_cut_positions)`.
+* At each window `k`, expands every surviving partial solution across candidate positions `pos`, filtering by `min_frag_nt <= frag_len <= max_frag_nt` (and checking `tail_len = len(ref_seq) - (pos + oh_len)` on the final cut, lines 266–269), rejecting palindromes, scoring `used_ohs + [oh]` with `score_overhang_set` (which always includes `vec_5p` and `vec_3p`), and tracking `min(prev_min_eff, eff)`.
+* Sorts by `(round(fidelity, 5), min_eff)` descending (line 283) and trims to `next_beams[:beam_width]`, returning `beams[0]` after the last window.
 
-### Targeted Conserved-Junction Mode vs. Full-Gene Staggered Mode (Lines 281–509)
+### Targeted Conserved-Junction Mode vs. Full-Gene Staggered Mode (Lines 290–531)
 
-**Lines 281–377 — `_try_conserved_junction_plan`:**
-If a biologist is mutating only 35 binding-interface residues on a 429-aa LRR domain, why pay 3× for 3 staggered sub-libraries if every 4-nt Golden Gate junction can be tucked inside conserved, non-mutable regions?
-* **Lines 294–309:** If all codons are mutable, returns `None` immediately. Otherwise builds a boolean array `forbidden_nt` marking the 3 bases of every mutable codon (`forbidden_nt[3*c : 3*c+3] = True`), and collects every non-palindromic position `p` in `[12, L - 16)` where `not forbidden_nt[p : p+4].any()`.
-* **Lines 311–351:** Tries several fragment counts around `ceil(L / target_step) - 1`. For each `n_cuts`, places evenly spaced ideal centers `k * step`, grabs conserved cut positions within `±max(18, 0.45 * step)` of each center, sorts each window by distance to center (tie-broken by ligation efficiency), caps each window to 15 candidates (line 333), and calls `_beam_select_cuts`. Stops early as soon as fidelity reaches `>= 0.96` (line 350).
-* **Lines 353–377:** Requires at least `0.85` fidelity and verifies `s_cov == 1.0` and `p_cov == 1.0` (lines 365–367) before returning a 1-sublibrary `FragmentPlan` (`mode="targeted_conserved_junctions"`). If conserved windows are too tight to hit 85% fidelity or 100% coverage, returns `None` so `plan_fragments` gracefully falls back to 3× staggering.
+**Lines 290–388 — `_try_conserved_junction_plan`:**
+For sparse targeted designs (like an LRR binding surface), checks if all internal junctions of length `oh_len` can be placed strictly inside conserved (non-mutable) stretches:
+* Marks every nucleotide of every mutable codon in `forbidden_nt` (lines 308–310) and collects non-palindromic cut starts where `not forbidden_nt[p : p + oh_len].any()`.
+* Sweeps fragment counts around `ceil(L / target_step) - 1`, builds up to 15 candidates per window sorted by distance to ideal center + ligation efficiency, and runs `_beam_select_cuts` (stopping early at fidelity `>= 0.96`).
+* Requires `fidelity >= 0.85` and `100%` single + pairwise coverage before returning a 1-sublibrary `FragmentPlan` (`mode="targeted_conserved_junctions"`).
 
-**Lines 380–508 — `plan_fragments`:**
-The main entry point tying everything together:
-* **Lines 398–399:** Computes how many nucleotides of `mut_seq` fit inside `max_oligo_length_nt` after subtracting the fixed flanking DNA on both sides: `2 * (primer_length + enzyme_site + spacer + overhang)` (default `2 * (20 + 6 + 1 + 4) = 62 nt`, leaving `98 nt` for `mut_seq` at a 160-nt cap).
-* **Lines 401–416:** If `stagger` is `"auto"` or `1`, tries `_try_conserved_junction_plan` first. If that succeeds, returns it immediately; otherwise chooses `n_libs = 3` (for `"auto"`) or the explicit integer `stagger`.
-* **Lines 418–427:** Marks any `protected_residues` as `protected_nt` (places where junctions shouldn't land even in staggered mode), and picks `n_frags = max(2, round(L / fragment_length_nt))`, bumping `n_frags` up if the average fragment length would get within 10 nt of `max_frag_nt` (line 425) so there is room to shift cut sites around.
-* **Lines 433–496:** Builds each staggered sub-library `lib_idx = 0 .. n_libs - 1`:
-  * **Lines 435–438:** For 3 sub-libraries, shifts cut centers by `[0, +1/3, -1/3]` of a fragment step (`frac_shift`). Using `-1/3` instead of `+2/3` keeps the third sub-library symmetrically spaced near the 5' end rather than pushing the first cut too far into the gene!
-  * **Lines 442–466:** Around each shifted center, collects non-palindromic, non-protected candidates that stay **at least 7 nt away** from every cut already chosen in earlier sub-libraries (`all(abs(p - u) >= 7 for u in used_cut_zones)`, line 451). Why 7 nt? A 4-nt overhang can span up to 2 codons (6 nt); a 7-nt separation guarantees that two sub-libraries' junctions can **never** touch the same codon, locking in 100% pairwise co-mutability! If a tiny sequence region has no position 7 nt away, lines 453–459 gracefully relax to a slightly wider window with 5-nt separation.
-  * **Lines 468–496:** Runs `_beam_select_cuts`, appends chosen cuts to `used_cut_zones`, records fidelity, and builds the rows via `_build_sublibrary_rows`.
-* **Lines 498–508:** Evaluates single and pairwise coverage across the finished table and returns `FragmentPlan`.
+**Lines 391–531 — `plan_fragments`:**
+* **Lines 403–414:** Reads `oh_len = spec.overhang_len` and validates that `vector_5p_oh` and `vector_3p_oh` have exact length `oh_len` (immediately catching e.g. 4-nt vector overhangs paired with 3-nt `SapI`). Computes `fixed_overhead = 2 * (primer_length + len(site_f) + spacer_len + oh_len)` using `config.resolve_spacer()` to set `max_frag_nt`.
+* **Lines 417–432:** Tries `_try_conserved_junction_plan` when `stagger` is `"auto"` or `1`; otherwise defaults to `3` staggered sub-libraries (or explicit integer `stagger`).
+* **Lines 434–518:** Marks `protected_residues`, picks `n_frags`, and builds each staggered sub-library with phase shifts `[0, +1/3, -1/3]` (for 3 sub-libraries). Enforces `min_sep_strict = oh_len + 3` (`7` nt for 4-nt enzymes, `6` nt for 3-nt SapI — guaranteeing zero shared codons across sub-libraries so pairwise coverage stays 100%, relaxing to `oh_len + 1` only if a window would otherwise be empty). Calls `_beam_select_cuts`, appends chosen cuts to `used_cut_zones`, and builds rows via `_build_sublibrary_rows(..., overhang_len=oh_len)`.
+* **Lines 520–531:** Evaluates single and pairwise coverage and returns `FragmentPlan`.
 
-**Lines 511–536 — `load_fragments_table`:**
-Lets users supply a hand-curated CSV or Excel file (`fragments_override`), normalizing `"fragment"` → `"frag"`, verifying the 5 required columns (`library`, `frag`, `mut_seq`, `5'-oh`, `3'-oh`), casting types, stripping whitespace/uppercasing DNA, and sorting cleanly by `(library, frag)`.
+**Lines 534–558 — `load_fragments_table`:**
+Loads a hand-curated CSV or Excel file (`fragments_override`), normalizing `"fragment"` → `"frag"`, verifying the 5 required columns (`library`, `frag`, `mut_seq`, `5'-oh`, `3'-oh`), stripping whitespace/uppercasing DNA, and sorting cleanly by `(library, frag)`.
 
 ---
 
@@ -529,7 +516,8 @@ Open [`src/gg_nnk/cli.py`](src/gg_nnk/cli.py). `cli.py` is intentionally thin �
 
 ## Automated Verification Suite (`tests/`)
 
-Every subtle coordinate rule and edge case described above is locked down by **15 automated `pytest` tests** (`tests/test_design.py`, `tests/test_handles.py`, `tests/test_mutate.py`, `tests/test_qc.py`, `tests/test_validate_and_simulate.py`), including:
+Every subtle coordinate rule and edge case described above is locked down by **17 automated `pytest` tests** (`tests/test_design.py`, `tests/test_handles.py`, `tests/test_mutate.py`, `tests/test_qc.py`, `tests/test_validate_and_simulate.py`), including:
+* End-to-end planning, oligo assembly, in silico Golden Gate verification, and simulation across all five Pryor et al. (2020) Type IIS enzymes (`BsaI`, `BsmBI`, `Esp3I`, 2-nt spacer `BbsI`, and 3-nt overhang `SapI`).
 * Base-for-base circular plasmid reconstruction of the 7,662 bp `pJOG417-CEN_stop_AVR-PikD.gb` reference plasmid via `digest_acceptor_vector` + `assemble_sublibrary_insilico` + `circular_sequences_equal`.
 * Repeat-safe coordinate resolution on an artificial tandem-repeat LRR coding sequence where `ref_seq.find()` would fail.
 * Targeted conserved-junction 1-sublibrary planning vs. 3× staggered planning with 100% single and pairwise codon coverage.

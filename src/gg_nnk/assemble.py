@@ -166,17 +166,18 @@ def assemble_oligos(
     mut_df: pd.DataFrame,
     primer_df: pd.DataFrame,
     enzyme: str = "BsaI",
-    spacer: str = "A",
+    spacer: str | None = None,
 ) -> pd.DataFrame:
     """Attach handles and assemble complete oligo sequences."""
     spec: EnzymeSpec = get_enzyme(enzyme)
-    if len(spacer) != spec.spacer_len:
+    sp = ("A" * spec.spacer_len) if spacer is None else spacer.upper()
+    if len(sp) != spec.spacer_len:
         raise ValueError(
             f"Enzyme {spec.name} requires spacer length {spec.spacer_len}, got '{spacer}'."
         )
     df = attach_handles(mut_df, primer_df)
     df["full_oligo"] = [
-        build_full_oligo(row, spec.site_f, spec.site_r, spacer.upper()) for _, row in df.iterrows()
+        build_full_oligo(row, spec.site_f, spec.site_r, sp) for _, row in df.iterrows()
     ]
     df["oligo_length"] = df["full_oligo"].str.len()
     return df

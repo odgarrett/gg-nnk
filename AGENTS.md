@@ -34,6 +34,7 @@ gg-nnk qc --r1 R1.fastq.gz --r2 R2.fastq.gz --ref ref.fasta \
 
 ## Key `design.yaml` Fields
 - `sequence`: inline DNA, FASTA path, or GenBank path (+ optional `feature_label`). Length must be divisible by 3.
+- `enzyme`: `"BsaI"` (default), `"BsmBI"`, `"Esp3I"`, `"BbsI"` (2-nt spacer), or `"SapI"` (3-nt overhangs) — also accepts aliases `"BsaI-HFv2"`, `"BsmBI-v2"`, `"BbsI-HF"`, `"BpiI"`, `"LguI"`.
 - `mutable_sites`: `"all"` (full-gene scan), list of 1-indexed codons/ranges (`[2, 3, "45-52"]`), or mask string (`"..X.XX.."`).
 - `stagger`: `"auto"` (tries 1 sub-library with conserved-region junctions for targeted designs like LRRs; otherwise 3 staggered sub-libraries) or explicit integer (`1`, `3`, `4`).
 - `fragments_override`: optional path to a hand-curated `fragments.csv` (`library,frag,mut_seq,5'-oh,3'-oh`).

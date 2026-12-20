@@ -13,9 +13,9 @@ import pandas as pd
 from .models import DesignConfig, EnzymeSpec, get_enzyme, rev_comp
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=8)
 def load_fidelity_matrix(enzyme_name: str = "BsaI") -> pd.DataFrame:
-    """Load the bundled Pryor et al. (2020) 256x256 T4 ligase overhang matrix."""
+    """Load the bundled Pryor et al. (2020) T4 ligase overhang matrix (256x256 for 4-nt or 64x64 for 3-nt)."""
     spec = get_enzyme(enzyme_name)
     data_file = resources.files("gg_nnk.data").joinpath(spec.fidelity_file)
     with resources.as_file(data_file) as path:
@@ -25,9 +25,9 @@ def load_fidelity_matrix(enzyme_name: str = "BsaI") -> pd.DataFrame:
     return df
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=8)
 def _load_fast_fidelity(enzyme_name: str = "BsaI") -> tuple[np.ndarray, dict[str, int], dict[str, float]]:
-    """Return (256x256 float64 matrix, overhang->idx map, normalized WC efficiency map)."""
+    """Return (NxN float64 matrix, overhang->idx map, normalized WC efficiency map)."""
     df = load_fidelity_matrix(enzyme_name)
     ohs = list(df.index)
     oh_to_idx = {o: i for i, o in enumerate(ohs)}
@@ -40,7 +40,7 @@ def _load_fast_fidelity(enzyme_name: str = "BsaI") -> tuple[np.ndarray, dict[str
 
 
 def is_palindrome(overhang: str) -> bool:
-    """Return True if a 4-nt overhang is self-complementary (e.g., GATC, AATT)."""
+    """Return True if an overhang is self-complementary (e.g., GATC, AATT)."""
     oh = overhang.upper()
     return oh == rev_comp(oh)
 
@@ -51,7 +51,7 @@ def score_overhang_set(
     enzyme: str = "BsaI",
 ) -> float:
     """
-    Compute predicted one-pot Golden Gate assembly fidelity for a set of 4-nt overhangs.
+    Compute predicted one-pot Golden Gate assembly fidelity for a set of overhangs.
 
     Uses the NEB Ligase Fidelity formula (Potapov et al. 2018; Pryor et al. 2020):
       F(S) = prod_{o in S} [ M(o, rc(o)) / sum_{x in S U rc(S)} M(o, x) ]
@@ -75,6 +75,12 @@ def score_overhang_set(
 
     if matrix is None:
         mat, oh_to_idx, _ = _load_fast_fidelity(enzyme)
+        for o in seen:
+            if o not in oh_to_idx:
+                spec = get_enzyme(enzyme)
+                raise ValueError(
+                    f"Overhang '{o}' is not valid for {spec.name} (expected {spec.overhang_len}-nt ACGT overhangs)."
+                )
         pool_idxs = np.array([oh_to_idx[x] for x in seen], dtype=np.intp)
         fidelity = 1.0
         for o, rc_o in pairs:
@@ -159,7 +165,7 @@ def evaluate_fragment_plan_coverage(
         for idx_in_lib, (_, row) in enumerate(grp_sorted.iterrows()):
             mseq = str(row["mut_seq"]).upper()
             if idx_in_lib > 0:
-                pos += 4  # skip internal 4-nt 5'-oh
+                pos += len(str(row["5'-oh"]))  # skip internal 5'-oh (4-nt or 3-nt)
             end = pos + len(mseq)
             if ref_u[pos:end] != mseq:
                 raise ValueError(
@@ -200,15 +206,17 @@ def _build_sublibrary_rows(
     vec_5p: str,
     vec_3p: str,
     mutable_set: set[int],
+    overhang_len: int = 4,
 ) -> list[dict]:
-    """Convert sorted internal 4-nt overhang start positions into fragment table rows."""
+    """Convert sorted internal overhang start positions into fragment table rows."""
     rows: list[dict] = []
     n_frags = len(cut_positions) + 1
+    oh_len = overhang_len
     for f_idx in range(n_frags):
-        start = 0 if f_idx == 0 else cut_positions[f_idx - 1] + 4
+        start = 0 if f_idx == 0 else cut_positions[f_idx - 1] + oh_len
         end = len(ref_seq) if f_idx == n_frags - 1 else cut_positions[f_idx]
-        oh_5 = vec_5p if f_idx == 0 else ref_seq[cut_positions[f_idx - 1] : cut_positions[f_idx - 1] + 4]
-        oh_3 = vec_3p if f_idx == n_frags - 1 else ref_seq[cut_positions[f_idx] : cut_positions[f_idx] + 4]
+        oh_5 = vec_5p if f_idx == 0 else ref_seq[cut_positions[f_idx - 1] : cut_positions[f_idx - 1] + oh_len]
+        oh_3 = vec_3p if f_idx == n_frags - 1 else ref_seq[cut_positions[f_idx] : cut_positions[f_idx] + oh_len]
         mut_seq = ref_seq[start:end]
         # Check whether this fragment contains any target mutable codons
         frag_muts = [
@@ -242,6 +250,7 @@ def _beam_select_cuts(
     if not candidate_windows:
         return [], score_overhang_set([vec_5p, vec_3p], matrix=matrix, enzyme=enzyme)
 
+    oh_len = get_enzyme(enzyme).overhang_len
     # Each beam entry: (fidelity, min_eff, chosen_cuts)
     beams: list[tuple[float, float, list[int]]] = [(1.0, 1.0, [])]
 
@@ -249,17 +258,17 @@ def _beam_select_cuts(
         next_beams: list[tuple[float, float, list[int]]] = []
         is_last = k == len(candidate_windows) - 1
         for _, prev_min_eff, chosen in beams:
-            prev_end = 0 if not chosen else chosen[-1] + 4
-            used_ohs = [vec_5p, vec_3p] + [ref_seq[c : c + 4] for c in chosen]
+            prev_end = 0 if not chosen else chosen[-1] + oh_len
+            used_ohs = [vec_5p, vec_3p] + [ref_seq[c : c + oh_len] for c in chosen]
             for pos in window:
                 frag_len = pos - prev_end
                 if frag_len < min_frag_nt or frag_len > max_frag_nt:
                     continue
                 if is_last:
-                    tail_len = len(ref_seq) - (pos + 4)
+                    tail_len = len(ref_seq) - (pos + oh_len)
                     if tail_len < min_frag_nt or tail_len > max_frag_nt:
                         continue
-                oh = ref_seq[pos : pos + 4]
+                oh = ref_seq[pos : pos + oh_len]
                 if is_palindrome(oh):
                     continue
                 fid = score_overhang_set(used_ohs + [oh], matrix=None, enzyme=enzyme)
@@ -286,10 +295,11 @@ def _try_conserved_junction_plan(
     max_mut_frag_nt: int,
 ) -> FragmentPlan | None:
     """
-    Attempt a 1-sublibrary plan by placing all internal 4-nt GG junctions strictly
+    Attempt a 1-sublibrary plan by placing all internal GG junctions strictly
     inside conserved (non-mutable) sequence regions. Ideal for LRR/CDR targeted scans.
     """
     L = len(ref_seq)
+    oh_len = get_enzyme(config.enzyme).overhang_len
     mutable_set = set(mutable_codons)
     if len(mutable_set) == L // 3:
         return None  # No conserved regions at all
@@ -299,11 +309,11 @@ def _try_conserved_junction_plan(
     for c in mutable_codons:
         forbidden_nt[3 * c : 3 * c + 3] = True
 
-    # Valid internal cut positions p where [p, p+4) has zero mutable nt
+    # Valid internal cut positions p where [p, p+oh_len) has zero mutable nt
     valid_cuts = [
         p
-        for p in range(12, L - 16)
-        if not forbidden_nt[p : p + 4].any() and not is_palindrome(ref_seq[p : p + 4])
+        for p in range(12, L - 12 - oh_len)
+        if not forbidden_nt[p : p + oh_len].any() and not is_palindrome(ref_seq[p : p + oh_len])
     ]
     if not valid_cuts:
         return None
@@ -327,7 +337,7 @@ def _try_conserved_junction_plan(
             win.sort(
                 key=lambda p: (
                     abs(p - center),
-                    -overhang_ligation_efficiency(ref_seq[p : p + 4], matrix=None, enzyme=config.enzyme),
+                    -overhang_ligation_efficiency(ref_seq[p : p + oh_len], matrix=None, enzyme=config.enzyme),
                 )
             )
             windows.append(win[:15])
@@ -360,6 +370,7 @@ def _try_conserved_junction_plan(
         vec_5p=config.vector_5p_oh.upper(),
         vec_3p=config.vector_3p_oh.upper(),
         mutable_set=mutable_set,
+        overhang_len=oh_len,
     )
     frag_df = pd.DataFrame(rows)
     s_cov, p_cov, uncov = evaluate_fragment_plan_coverage(frag_df, ref_seq, mutable_codons)
@@ -392,10 +403,19 @@ def plan_fragments(ref_seq: str, config: DesignConfig) -> FragmentPlan:
     mutable_codons = config.resolve_mutable_codons(n_codons)
     mutable_set = set(mutable_codons)
     spec: EnzymeSpec = get_enzyme(config.enzyme)
+    oh_len = spec.overhang_len
+    vec_5p = config.vector_5p_oh.upper()
+    vec_3p = config.vector_3p_oh.upper()
+    if len(vec_5p) != oh_len or len(vec_3p) != oh_len:
+        raise ValueError(
+            f"Enzyme {spec.name} requires {oh_len}-nt overhangs, got "
+            f"vector_5p_oh='{config.vector_5p_oh}' and vector_3p_oh='{config.vector_3p_oh}'."
+        )
     # Warm fast NumPy fidelity cache
     _load_fast_fidelity(config.enzyme)
 
-    fixed_overhead = 2 * (config.primers.length + len(spec.site_f) + len(config.spacer) + spec.overhang_len)
+    spacer_len = len(config.resolve_spacer())
+    fixed_overhead = 2 * (config.primers.length + len(spec.site_f) + spacer_len + oh_len)
     max_frag_nt = max(36, config.max_oligo_length_nt - fixed_overhead)
 
     if config.stagger in ("auto", 1):
@@ -429,6 +449,8 @@ def plan_fragments(ref_seq: str, config: DesignConfig) -> FragmentPlan:
     all_rows: list[dict] = []
     fidelities: dict[int, float] = {}
     used_cut_zones: list[int] = []
+    min_sep_strict = oh_len + 3  # 7 nt for 4-nt overhangs, 6 nt for 3-nt overhangs (zero shared codons)
+    min_sep_relaxed = oh_len + 1
 
     for lib_idx in range(n_libs):
         lib_id = lib_idx + 1
@@ -441,26 +463,26 @@ def plan_fragments(ref_seq: str, config: DesignConfig) -> FragmentPlan:
         windows: list[list[int]] = []
         for k in range(1, n_internal + 1):
             center = int(round((k + frac_shift) * step))
-            center = max(18, min(L - 22, center))
+            center = max(18, min(L - 18 - oh_len, center))
             radius = max(8, int(round(step * 0.22)))
             strict_win = [
                 p
-                for p in range(max(15, center - radius), min(L - 19, center + radius) + 1)
-                if not is_palindrome(ref_u[p : p + 4])
-                and not protected_nt[p : p + 4].any()
-                and all(abs(p - u) >= 7 for u in used_cut_zones)
+                for p in range(max(15, center - radius), min(L - 15 - oh_len, center + radius) + 1)
+                if not is_palindrome(ref_u[p : p + oh_len])
+                and not protected_nt[p : p + oh_len].any()
+                and all(abs(p - u) >= min_sep_strict for u in used_cut_zones)
             ]
             if not strict_win:
                 strict_win = [
                     p
-                    for p in range(max(12, center - radius - 4), min(L - 16, center + radius + 4) + 1)
-                    if not is_palindrome(ref_u[p : p + 4])
-                    and all(abs(p - u) >= 5 for u in used_cut_zones)
+                    for p in range(max(12, center - radius - 4), min(L - 12 - oh_len, center + radius + 4) + 1)
+                    if not is_palindrome(ref_u[p : p + oh_len])
+                    and all(abs(p - u) >= min_sep_relaxed for u in used_cut_zones)
                 ]
             strict_win.sort(
                 key=lambda p: (
                     abs(p - center),
-                    -overhang_ligation_efficiency(ref_u[p : p + 4], matrix=None, enzyme=config.enzyme),
+                    -overhang_ligation_efficiency(ref_u[p : p + oh_len], matrix=None, enzyme=config.enzyme),
                 )
             )
             windows.append(strict_win[:14])
@@ -468,8 +490,8 @@ def plan_fragments(ref_seq: str, config: DesignConfig) -> FragmentPlan:
         cuts, fid = _beam_select_cuts(
             ref_seq=ref_u,
             candidate_windows=windows,
-            vec_5p=config.vector_5p_oh.upper(),
-            vec_3p=config.vector_3p_oh.upper(),
+            vec_5p=vec_5p,
+            vec_3p=vec_3p,
             matrix=None,
             enzyme=config.enzyme,
             min_frag_nt=15,
@@ -489,9 +511,10 @@ def plan_fragments(ref_seq: str, config: DesignConfig) -> FragmentPlan:
                 lib_id=lib_id,
                 ref_seq=ref_u,
                 cut_positions=cuts,
-                vec_5p=config.vector_5p_oh.upper(),
-                vec_3p=config.vector_3p_oh.upper(),
+                vec_5p=vec_5p,
+                vec_3p=vec_3p,
                 mutable_set=mutable_set,
+                overhang_len=oh_len,
             )
         )
 

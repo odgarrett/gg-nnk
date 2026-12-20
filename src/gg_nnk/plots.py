@@ -97,9 +97,10 @@ def plot_positional_coverage(
             junc_codons: list[float] = []
             for idx_in_lib, (_, row) in enumerate(grp_s.iterrows()):
                 if idx_in_lib > 0:
-                    # 4-nt junction spans [cursor, cursor+4) -> center residue (1-indexed)
-                    junc_codons.append((cursor + 2.0) / 3.0 + 0.5)
-                    cursor += 4
+                    oh_len = len(str(row["5'-oh"]))
+                    # Junction spans [cursor, cursor+oh_len) -> center residue (1-indexed)
+                    junc_codons.append((cursor + oh_len / 2.0) / 3.0 + 0.5)
+                    cursor += oh_len
                 cursor += len(str(row["mut_seq"]))
             if junc_codons:
                 y_lvl = y_top * (0.94 + 0.04 * (int(lib_id) - 1))

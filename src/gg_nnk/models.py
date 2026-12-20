@@ -123,15 +123,43 @@ ENZYMES: dict[str, EnzymeSpec] = {
         site_r="GAGACG",
         spacer_len=1,
         overhang_len=4,
-        fidelity_file="bsmbi_pryor2020.csv.gz",
+        fidelity_file="esp3i_pryor2020.csv.gz",
     ),
+    "BbsI": EnzymeSpec(
+        name="BbsI",
+        site_f="GAAGAC",
+        site_r="GTCTTC",
+        spacer_len=2,
+        overhang_len=4,
+        fidelity_file="bbsi_pryor2020.csv.gz",
+    ),
+    "SapI": EnzymeSpec(
+        name="SapI",
+        site_f="GCTCTTC",
+        site_r="GAAGAGC",
+        spacer_len=1,
+        overhang_len=3,
+        fidelity_file="sapi_pryor2020.csv.gz",
+    ),
+}
+
+_ENZYME_ALIASES: dict[str, str] = {
+    "bsai-hf": "BsaI",
+    "bsai-hfv2": "BsaI",
+    "bsmbi-v2": "BsmBI",
+    "bbsi-hf": "BbsI",
+    "bpii": "BbsI",
+    "lgui": "SapI",
 }
 
 
 def get_enzyme(name: str) -> EnzymeSpec:
-    """Look up a Type IIS enzyme preset (case-insensitive)."""
+    """Look up a Type IIS enzyme preset (case-insensitive, supports NEB/isoschizomer aliases)."""
+    norm = name.strip().lower()
+    if norm in _ENZYME_ALIASES:
+        return ENZYMES[_ENZYME_ALIASES[norm]]
     for key, spec in ENZYMES.items():
-        if key.lower() == name.strip().lower():
+        if key.lower() == norm:
             return spec
     raise ValueError(f"Unknown enzyme '{name}'. Supported: {sorted(ENZYMES)}")
 
@@ -162,7 +190,7 @@ class DesignConfig:
     enzyme: str = "BsaI"
     vector_5p_oh: str = "AATG"
     vector_3p_oh: str = "GCTT"
-    spacer: str = "A"
+    spacer: str | None = None
     mutable_sites: str | list[int | str] = "all"
     protected_residues: list[int] = field(default_factory=list)
     degenerate_codon: str | dict[int, str] = "NNK"
@@ -175,6 +203,18 @@ class DesignConfig:
     primers: PrimerConfig = field(default_factory=PrimerConfig)
     pricing: str = "idt_uc"
     base_dir: Path | None = None
+
+    def resolve_spacer(self) -> str:
+        """Return explicit spacer or default poly-A spacer matching the enzyme's spacer_len."""
+        spec = get_enzyme(self.enzyme)
+        if self.spacer is None:
+            return "A" * spec.spacer_len
+        sp = self.spacer.strip().upper()
+        if len(sp) != spec.spacer_len:
+            raise ValueError(
+                f"Enzyme {spec.name} requires spacer length {spec.spacer_len}, got '{self.spacer}'."
+            )
+        return sp
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> "DesignConfig":

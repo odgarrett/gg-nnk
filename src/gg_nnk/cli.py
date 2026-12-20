@@ -85,7 +85,7 @@ def _cmd_build(args: argparse.Namespace) -> int:
         tm_tolerance=cfg.primers.tm_tolerance,
         seed=cfg.primers.seed,
     )
-    oligo_df = assemble_oligos(mut_df, primer_df, enzyme=cfg.enzyme, spacer=cfg.spacer)
+    oligo_df = assemble_oligos(mut_df, primer_df, enzyme=cfg.enzyme, spacer=cfg.resolve_spacer())
 
     out_dir = Path(args.output)
     paths = export_order_files(oligo_df, primer_df, out_dir=out_dir, pool_name=cfg.pool_name)

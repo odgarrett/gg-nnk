@@ -1,10 +1,16 @@
-Empirical 4-base overhang ligation fidelity matrices for T4 DNA ligase with
-BsaI-HFv2 (bsai_pryor2020.csv.gz) and BsmBI-v2 (bsmbi_pryor2020.csv.gz).
+Empirical overhang ligation fidelity matrices for T4 DNA ligase with all five
+Type IIS enzymes characterized in Pryor et al. (2020):
+
+  - bsai_pryor2020.csv.gz   (256x256, 4-nt overhangs) — BsaI-HFv2 (S1 Table)
+  - bsmbi_pryor2020.csv.gz  (256x256, 4-nt overhangs) — BsmBI-v2  (S2 Table)
+  - esp3i_pryor2020.csv.gz  (256x256, 4-nt overhangs) — Esp3I     (S3 Table)
+  - bbsi_pryor2020.csv.gz   (256x256, 4-nt overhangs) — BbsI-HF   (S4 Table)
+  - sapi_pryor2020.csv.gz   (64x64,   3-nt overhangs) — SapI      (S5 Table)
 
 Source:
   Pryor JM, Potapov V, Kucera RB, Bilotti K, Cantor EJ, Lohman GJS (2020).
   "Enabling one-pot Golden Gate assemblies of unprecedented complexity using
   data-optimized assembly design." PLOS ONE 15(9): e0238592.
   https://doi.org/10.1371/journal.pone.0238592
-  Supplementary files pone.0238592.s001.xlsx (BsaI-HFv2) and
-  pone.0238592.s002.xlsx (BsmBI-v2), licensed under CC-BY 4.0.
+  Supplementary files pone.0238592.s001.xlsx through pone.0238592.s005.xlsx,
+  licensed under CC-BY 4.0.
