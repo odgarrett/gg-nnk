@@ -1,4 +1,4 @@
-# nnk-mutagenesis-oligo-generator (`nnk-oligo`)
+# GG-NNK (`gg-nnk`)
 
 Open-source toolkit for designing, verifying, simulating, and analyzing **single-pool multiplexed NNK Golden Gate combinatorial mutagenesis libraries**.
 
@@ -35,19 +35,19 @@ Every library is driven by a single declarative `design.yaml` (see [`examples/av
 
 ```bash
 # 1. Auto-plan fragments & high-fidelity Golden Gate overhangs
-nnk-oligo plan examples/avr_pik/design.yaml -o outputs/avr_pik/fragments.csv
+gg-nnk plan examples/avr_pik/design.yaml -o outputs/avr_pik/fragments.csv
 
 # 2. Generate mutant oligos, 2D primer matrix, IDT order Excel, and cost breakdown
-nnk-oligo build examples/avr_pik/design.yaml -o outputs/avr_pik
+gg-nnk build examples/avr_pik/design.yaml -o outputs/avr_pik
 
 # 3. Verify orthogonality, Type IIS hazards, and in silico Golden Gate assembly into acceptor vector
-nnk-oligo verify outputs/avr_pik -c examples/avr_pik/design.yaml
+gg-nnk verify outputs/avr_pik -c examples/avr_pik/design.yaml
 
 # 4. Simulate assembly & sequencing at desired WT:1-mut:2-mut molar mixing ratios
-nnk-oligo simulate outputs/avr_pik -c examples/avr_pik/design.yaml --ratios 60:20:20 -o outputs/avr_pik/sim
+gg-nnk simulate outputs/avr_pik -c examples/avr_pik/design.yaml --ratios 60:20:20 -o outputs/avr_pik/sim
 
 # 5. Analyze empirical Amplicon-EZ paired-end FASTQ reads
-nnk-oligo qc \
+gg-nnk qc \
   --r1 paper/data/raw/AVR-Pik-NNK-L1-3-full_R1.fastq.gz \
   --r2 paper/data/raw/AVR-Pik-NNK-L1-3-full_R2.fastq.gz \
   --ref paper/references/avr-pikd.fasta paper/references/avr-pika_l1_l3.fasta paper/references/avr-pika_l2.fasta \
@@ -55,7 +55,7 @@ nnk-oligo qc \
   --name AVR-Pik_NNK -o outputs/qc_avrpik
 ```
 
-All CLI subcommands support `--json` for structured machine-readable output. See [`AGENTS.md`](AGENTS.md) if you are running `nnk-oligo` with an AI coding agent, and [`PROTOCOL.md`](PROTOCOL.md) for the companion bench protocol.
+All CLI subcommands support `--json` for structured machine-readable output. See [`AGENTS.md`](AGENTS.md) if you are running `gg-nnk` with an AI coding agent, and [`PROTOCOL.md`](PROTOCOL.md) for the companion bench protocol.
 
 ---
 
@@ -72,10 +72,10 @@ Three focused Jupyter notebooks wrap the exact same Python API:
 ## Repository Layout
 
 ```text
-├── pyproject.toml           # Packages ONLY src/nnk_oligo/ (lean install)
-├── AGENTS.md                # Guide for AI coding agents using `nnk-oligo`
+├── pyproject.toml           # Packages ONLY src/gg_nnk/ (lean install)
+├── AGENTS.md                # Guide for AI coding agents using `gg-nnk`
 ├── PROTOCOL.md              # Wet-lab bench protocol
-├── src/nnk_oligo/           # Core reusable library & CLI (zero study hardcoding)
+├── src/gg_nnk/           # Core reusable library & CLI (zero study hardcoding)
 ├── notebooks/               # User-facing 3-notebook workflow
 ├── examples/                # Ready-to-run configs (avr_pik & lrr_targeted)
 ├── tests/                   # Automated pytest suite

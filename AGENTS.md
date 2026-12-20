@@ -1,34 +1,34 @@
 # AGENTS.md — Operating Guide for AI Coding Agents
 
-This repository provides `nnk-oligo`, a pure-Python CLI and library for designing, verifying, simulating, and analyzing single-pool multiplexed NNK Golden Gate mutagenesis libraries.
+This repository provides `gg-nnk`, a pure-Python CLI and library for designing, verifying, simulating, and analyzing single-pool multiplexed NNK Golden Gate mutagenesis libraries.
 
 ## Environment Setup
 ```bash
 uv sync --extra dev --extra paper   # recommended (locked, ~2-5 s)
 # or: pip install -e ".[dev,paper]"
 ```
-Always prefer `.venv/bin/nnk-oligo` and `.venv/bin/pytest` once synced.
+Always prefer `.venv/bin/gg-nnk` and `.venv/bin/pytest` once synced.
 
 ## Repository Boundary (Strict One-Way Dependency)
-- **Reusable tool:** `src/nnk_oligo/`, `notebooks/`, `examples/`, `tests/`
-- **Manuscript benchmarks:** `paper/` (`paper/` imports `nnk_oligo`, **never** the reverse; do not hardcode AVR-Pik or Pikh-1 logic inside `src/nnk_oligo/`).
+- **Reusable tool:** `src/gg_nnk/`, `notebooks/`, `examples/`, `tests/`
+- **Manuscript benchmarks:** `paper/` (`paper/` imports `gg_nnk`, **never** the reverse; do not hardcode AVR-Pik or Pikh-1 logic inside `src/gg_nnk/`).
 
 ## Standard CLI Workflow (Prefer CLI + `--json` Over Editing Notebooks)
 ```bash
 # 1. Plan fragments & Golden Gate overhangs (uses offline Pryor 2020 T4 ligase matrices)
-nnk-oligo plan design.yaml -o outputs/fragments.csv --json
+gg-nnk plan design.yaml -o outputs/fragments.csv --json
 
 # 2. Build mutant oligos, 2D orthogonal primer matrix, IDT order Excel, and cost summary
-nnk-oligo build design.yaml -o outputs/ --json
+gg-nnk build design.yaml -o outputs/ --json
 
 # 3. Run hard pass/fail in silico validation (writes outputs/qc_report.json)
-nnk-oligo verify outputs/ -c design.yaml --json
+gg-nnk verify outputs/ -c design.yaml --json
 
 # 4. Simulate assembly & sequencing at desired WT:1-mut:2-mut mixing ratios
-nnk-oligo simulate outputs/ -c design.yaml --ratios 60:20:20 --reads 50000 -o outputs/sim --json
+gg-nnk simulate outputs/ -c design.yaml --ratios 60:20:20 --reads 50000 -o outputs/sim --json
 
 # 5. Analyze empirical paired-end Amplicon-EZ FASTQ reads
-nnk-oligo qc --r1 R1.fastq.gz --r2 R2.fastq.gz --ref ref.fasta \
+gg-nnk qc --r1 R1.fastq.gz --r2 R2.fastq.gz --ref ref.fasta \
   --flank5 GAATTAATG --flank3 GCTTAATCGA --name my_lib -o outputs/qc --json
 ```
 
@@ -40,7 +40,7 @@ nnk-oligo qc --r1 R1.fastq.gz --r2 R2.fastq.gz --ref ref.fasta \
 - `primers.tm_source`: `"local"` (deterministic offline nearest-neighbor, default) or `"neb"` (live NEB API).
 
 ## Biological Invariants & Resolving QC Reports
-When `nnk-oligo verify --json` runs, inspect `passed`, `errors`, and `warnings`:
+When `gg-nnk verify --json` runs, inspect `passed`, `errors`, and `warnings`:
 1. **`errors` (must be 0 before ordering):**
    - `insilico_assembly` / `vector_overhang`: assembled WT fragments must reconstruct `ref_seq` identically in-frame and match `acceptor_vector` Type IIS overhangs.
    - `primer_orthogonality` / `primer_specificity`: every `(Fwd_f, Rev_{L,m})` pair must uniquely amplify one `(library, frag, n_mut_codons)` group with zero shared 8-mers or 3' 5-mer self/cross-dimers.

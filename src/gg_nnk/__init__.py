@@ -1,4 +1,4 @@
-"""nnk_oligo: Single-pool multiplexed NNK Golden Gate mutagenesis library toolkit."""
+"""gg_nnk: Single-pool multiplexed NNK Golden Gate mutagenesis library toolkit."""
 
 from .assemble import (
     PRICING_PRESETS,

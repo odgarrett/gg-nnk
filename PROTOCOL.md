@@ -1,6 +1,6 @@
 # Wet-Lab Protocol: Single-Pool Multiplexed NNK Golden Gate Library Construction
 
-This protocol accompanies `nnk-oligo` and describes how to convert a single multiplexed IDT oPool and 2D primer matrix into a tunable, unbiased combinatorial site-saturation mutagenesis library.
+This protocol accompanies `gg-nnk` and describes how to convert a single multiplexed IDT oPool and 2D primer matrix into a tunable, unbiased combinatorial site-saturation mutagenesis library.
 
 ---
 
@@ -45,7 +45,7 @@ For each sub-library $L \in \{1, \dots, S\}$ and each fragment $f \in \{1, \dots
 | **70 : 15 : 15** | ~2.6 aa / clone | Balanced single + double mutant coverage |
 | **60 : 20 : 20** | ~3.4 aa / clone | High-distance combinatorial DMS / DML (as in AVR-Pik) |
 
-*(Use `nnk-oligo simulate --ratios W0:W1:W2` beforehand to preview your exact edit-distance and premature-stop distributions.)*
+*(Use `gg-nnk simulate --ratios W0:W1:W2` beforehand to preview your exact edit-distance and premature-stop distributions.)*
 
 ---
 
@@ -72,4 +72,4 @@ Assemble each staggered sub-library **separately** so overhangs only need to be 
 
 1. Electroporate each sub-library into high-efficiency *E. coli* (e.g., DH5α ElectroMAX / NEB 10-beta / MC1061), plating serial dilutions to verify colony counts exceed target diversity (aim for $\ge 10^5\text{–}10^7$ transformants per sub-library depending on downstream screen).
 2. Harvest and miniprep/midiprep each sub-library, quantify by Qubit, and combine sub-libraries $L_1, \dots, L_S$ at **strictly equal molar amounts**.
-3. **Quality Control (Recommended):** Submit ~500 ng of PCR-amplified library insert for **Amplicon-EZ** (2×250 or 2×300 bp paired-end Illumina sequencing) and run `nnk-oligo qc` (or `notebooks/03_sequencing_qc.ipynb`) to verify assembly fidelity, positional uniformity across junctions, and amino acid completeness before starting your functional screen.
+3. **Quality Control (Recommended):** Submit ~500 ng of PCR-amplified library insert for **Amplicon-EZ** (2×250 or 2×300 bp paired-end Illumina sequencing) and run `gg-nnk qc` (or `notebooks/03_sequencing_qc.ipynb`) to verify assembly fidelity, positional uniformity across junctions, and amino acid completeness before starting your functional screen.

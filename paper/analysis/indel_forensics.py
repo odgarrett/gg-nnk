@@ -3,7 +3,7 @@ Forensic analysis of indels, junction mis-ligations, prototype primer mispriming
 and NNK-induced BsaI depletion in the empirical AVR-PikA/D NNK library.
 
 Documents how empirical QC of the v1 prototype build directly motivated the
-algorithmic upgrades delivered in `nnk-oligo` v2:
+algorithmic upgrades delivered in `gg-nnk` v2:
   1. Offline Pryor et al. (2020) overhang planning (0.943/0.958/0.988 -> 1.000/1.000/1.000)
   2. Strict template-aware 2D primer orthogonality checking (catches 6/16 v1 primers,
      including L1M0_R whose internal mispriming at nt 221-231 caused the -111 nt chimera)
@@ -20,15 +20,15 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from nnk_oligo import (
+from gg_nnk import (
     DesignConfig,
     load_fragments_table,
     load_reference_fastas,
     plan_fragments,
 )
-from nnk_oligo.design import load_fidelity_matrix, score_overhang_set
-from nnk_oligo.handles import check_orthogonality
-from nnk_oligo.models import CODON_TABLE, ENZYMES, rev_comp, translate_dna
+from gg_nnk.design import load_fidelity_matrix, score_overhang_set
+from gg_nnk.handles import check_orthogonality
+from gg_nnk.models import CODON_TABLE, ENZYMES, rev_comp, translate_dna
 
 
 def _locate_single_del(seq: str, ref_seqs: list[str]) -> tuple[int, int, int]:
@@ -286,7 +286,7 @@ def run_v1_prototype_forensics(
         },
     ]
 
-    # 7. Retrospective audit of v1 prototype primers under nnk-oligo v2 check_orthogonality
+    # 7. Retrospective audit of v1 prototype primers under gg-nnk v2 check_orthogonality
     v1_p = pd.read_csv(v1_primers_csv)
     p_names = v1_p["primer_name"].tolist()
     p_seqs = v1_p["primer_seq"].str.upper().tolist()
@@ -297,7 +297,7 @@ def run_v1_prototype_forensics(
             failed_v1_primers.append(n)
 
     # Symmetric audit of v2 auto-generated primers for AVR-PikD
-    from nnk_oligo import generate_mutant_fragments, generate_primer_dataframe
+    from gg_nnk import generate_mutant_fragments, generate_primer_dataframe
     v2_mut_df = generate_mutant_fragments(auto_plan.fragments_df, pikd, max_muts=cfg.max_mutations_per_fragment)
     v2_primers_df = generate_primer_dataframe(
         v2_mut_df,

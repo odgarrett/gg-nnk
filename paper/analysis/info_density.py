@@ -9,7 +9,7 @@ from typing import Mapping
 import numpy as np
 import pandas as pd
 
-from nnk_oligo.models import CODON_TABLE, IUPAC_BASES
+from gg_nnk.models import CODON_TABLE, IUPAC_BASES
 
 # Official Agilent GeneMorph II Instruction Manual (Cat #200550, Rev D0, Table II)
 # Normalized single-nucleotide substitution probability weights (symmetric complementary pairs)

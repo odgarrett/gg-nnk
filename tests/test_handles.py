@@ -2,14 +2,14 @@
 
 import random
 
-from nnk_oligo.handles import (
+from gg_nnk.handles import (
     calc_local_tm,
     check_orthogonality,
     generate_candidate_seq,
     generate_primer_dataframe,
 )
-from nnk_oligo.models import get_enzyme, rev_comp
-from nnk_oligo.mutate import generate_mutant_fragments
+from gg_nnk.models import get_enzyme, rev_comp
+from gg_nnk.mutate import generate_mutant_fragments
 import pandas as pd
 
 

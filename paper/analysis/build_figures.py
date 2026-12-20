@@ -25,7 +25,7 @@ PAPER_DIR = ANALYSIS_DIR.parent
 REPO_ROOT = PAPER_DIR.parent
 sys.path.insert(0, str(ANALYSIS_DIR))
 
-from nnk_oligo import (
+from gg_nnk import (
     DesignConfig,
     analyze_amplicon_fastq,
     assemble_oligos,
@@ -37,7 +37,7 @@ from nnk_oligo import (
     scan_type_iis_hazards,
     simulate_library,
 )
-from nnk_oligo.plots import (
+from gg_nnk.plots import (
     plot_edit_distance_hist,
     plot_mutation_heatmap,
     plot_nt_spectrum,
@@ -1011,7 +1011,7 @@ def build_figure6() -> dict:
     )
 
     # ------------------------------------------------------------------
-    # Panel D: Prototype v1 -> nnk-oligo v2 Upgrades & Codon 88 BsaI Depletion
+    # Panel D: Prototype v1 -> gg-nnk v2 Upgrades & Codon 88 BsaI Depletion
     # ------------------------------------------------------------------
     gs_d = outer[1, 1].subgridspec(1, 2, width_ratios=[1.38, 1.0], wspace=0.26)
     ax_d1 = fig.add_subplot(gs_d[0, 0])
@@ -1034,7 +1034,7 @@ def build_figure6() -> dict:
     xd = np.arange(len(cats))
     wd = 0.38
     ax_d1.bar(xd - wd / 2, v1_scores, width=wd, color="#a0aec0", edgecolor="white", label="v1 prototype (manual)")
-    ax_d1.bar(xd + wd / 2, v2_scores, width=wd, color="#2b6cb0", edgecolor="white", label="nnk-oligo v2 (auto)")
+    ax_d1.bar(xd + wd / 2, v2_scores, width=wd, color="#2b6cb0", edgecolor="white", label="gg-nnk v2 (auto)")
     for i, (s1, s2) in enumerate(zip(v1_scores, v2_scores)):
         lbl1 = f"{s1:.1f}" if i < 3 else f"{upg['v1_primers_passed_v2_check']}/{upg['v1_primers_total']}"
         lbl2 = f"{s2:.0f}" if i < 3 else f"{upg['v2_primers_passed_v2_check']}/{upg['v2_primers_total']}"
@@ -1045,7 +1045,7 @@ def build_figure6() -> dict:
     ax_d1.set_xticks(xd)
     ax_d1.set_xticklabels(cats, fontsize=8.3)
     ax_d1.set_ylabel("Fidelity / QC pass rate (%)")
-    ax_d1.set_title("D. Empirical Defects Fixed in nnk-oligo v2", loc="left", fontsize=10.0)
+    ax_d1.set_title("D. Empirical Defects Fixed in gg-nnk v2", loc="left", fontsize=10.0)
     ax_d1.legend(frameon=False, fontsize=7.8, loc="upper center", ncol=2, columnspacing=1.0)
     ax_d1.spines["top"].set_visible(False)
     ax_d1.spines["right"].set_visible(False)

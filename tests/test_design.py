@@ -2,14 +2,14 @@
 
 from pathlib import Path
 
-from nnk_oligo.design import (
+from gg_nnk.design import (
     evaluate_fragment_plan_coverage,
     load_fidelity_matrix,
     load_fragments_table,
     plan_fragments,
     score_overhang_set,
 )
-from nnk_oligo.models import DesignConfig
+from gg_nnk.models import DesignConfig
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 

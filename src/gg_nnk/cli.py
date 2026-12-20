@@ -1,4 +1,4 @@
-"""Thin, composable CLI (`nnk-oligo`) designed for both bench researchers and AI agents."""
+"""Thin, composable CLI (`gg-nnk`) designed for both bench researchers and AI agents."""
 
 from __future__ import annotations
 
@@ -224,7 +224,7 @@ def _cmd_qc(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="nnk-oligo",
+        prog="gg-nnk",
         description="Single-pool multiplexed NNK Golden Gate mutagenesis library toolkit.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
@@ -243,13 +243,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_build.set_defaults(func=_cmd_build)
 
     p_ver = sub.add_parser("verify", help="Run in silico Golden Gate, orthogonality, and Type IIS QC.")
-    p_ver.add_argument("output_dir", help="Directory created by `nnk-oligo build`")
+    p_ver.add_argument("output_dir", help="Directory created by `gg-nnk build`")
     p_ver.add_argument("-c", "--config", required=True, help="Path to design.yaml")
     p_ver.add_argument("--json", action="store_true", help="Emit JSON QC report")
     p_ver.set_defaults(func=_cmd_verify)
 
     p_sim = sub.add_parser("simulate", help="Simulate library assembly and Amplicon-EZ sequencing.")
-    p_sim.add_argument("input_dir", help="Directory created by `nnk-oligo build`")
+    p_sim.add_argument("input_dir", help="Directory created by `gg-nnk build`")
     p_sim.add_argument("-c", "--config", required=True, help="Path to design.yaml")
     p_sim.add_argument("--ratios", default="60:20:20", help="WT:1-mut:2-mut mixing ratio")
     p_sim.add_argument("--transformants", type=int, default=50_000, help="Transformants to simulate")

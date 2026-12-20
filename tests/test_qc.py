@@ -3,8 +3,8 @@
 import gzip
 from pathlib import Path
 
-from nnk_oligo.models import rev_comp
-from nnk_oligo.qc import analyze_amplicon_fastq, merge_paired_read
+from gg_nnk.models import rev_comp
+from gg_nnk.qc import analyze_amplicon_fastq, merge_paired_read
 
 
 def _write_fastq_gz(path: Path, records: list[tuple[str, str, str]]) -> None:

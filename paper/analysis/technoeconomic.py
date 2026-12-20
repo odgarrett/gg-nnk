@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from nnk_oligo.assemble import calculate_idt_opool_cost, get_pricing_schedule
+from gg_nnk.assemble import calculate_idt_opool_cost, get_pricing_schedule
 from info_density import (
     MUTAZYME_II_SPECTRUM,
     expected_unique_variants,

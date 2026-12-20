@@ -4,8 +4,8 @@ from math import comb
 
 import pandas as pd
 
-from nnk_oligo.models import CODON_TABLE, translate_dna
-from nnk_oligo.mutate import generate_mutant_fragments, scan_type_iis_hazards
+from gg_nnk.models import CODON_TABLE, translate_dna
+from gg_nnk.mutate import generate_mutant_fragments, scan_type_iis_hazards
 
 
 def test_exact_oligo_counts_full_and_targeted():

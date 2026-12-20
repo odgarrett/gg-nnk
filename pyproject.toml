@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "nnk-oligo"
+name = "gg-nnk"
 version = "0.1.0"
 description = "Single-pool multiplexed NNK Golden Gate mutagenesis oligo library designer, validator, simulator, and Amplicon-EZ QC toolkit."
 readme = "README.md"
@@ -43,10 +43,10 @@ paper = [
 ]
 
 [project.scripts]
-nnk-oligo = "nnk_oligo.cli:main"
+gg-nnk = "gg_nnk.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/nnk_oligo"]
+packages = ["src/gg_nnk"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

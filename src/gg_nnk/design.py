@@ -17,7 +17,7 @@ from .models import DesignConfig, EnzymeSpec, get_enzyme, rev_comp
 def load_fidelity_matrix(enzyme_name: str = "BsaI") -> pd.DataFrame:
     """Load the bundled Pryor et al. (2020) 256x256 T4 ligase overhang matrix."""
     spec = get_enzyme(enzyme_name)
-    data_file = resources.files("nnk_oligo.data").joinpath(spec.fidelity_file)
+    data_file = resources.files("gg_nnk.data").joinpath(spec.fidelity_file)
     with resources.as_file(data_file) as path:
         df = pd.read_csv(path, index_col=0)
     df.index = [str(x).strip().upper() for x in df.index]

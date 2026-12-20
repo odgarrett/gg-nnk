@@ -4,13 +4,13 @@ from pathlib import Path
 
 from Bio import SeqIO
 
-from nnk_oligo.assemble import assemble_oligos, compare_pooling_costs
-from nnk_oligo.design import load_fragments_table, plan_fragments
-from nnk_oligo.handles import generate_primer_dataframe
-from nnk_oligo.models import DesignConfig
-from nnk_oligo.mutate import generate_mutant_fragments
-from nnk_oligo.simulate import simulate_library
-from nnk_oligo.validate import (
+from gg_nnk.assemble import assemble_oligos, compare_pooling_costs
+from gg_nnk.design import load_fragments_table, plan_fragments
+from gg_nnk.handles import generate_primer_dataframe
+from gg_nnk.models import DesignConfig
+from gg_nnk.mutate import generate_mutant_fragments
+from gg_nnk.simulate import simulate_library
+from gg_nnk.validate import (
     assemble_sublibrary_insilico,
     circular_sequences_equal,
     digest_acceptor_vector,

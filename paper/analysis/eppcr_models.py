@@ -7,7 +7,7 @@ from typing import Mapping
 
 import numpy as np
 
-from nnk_oligo.simulate import LibrarySummary, summarize_variant_counts
+from gg_nnk.simulate import LibrarySummary, summarize_variant_counts
 from info_density import (
     MUTAZYME_II_INDEL_SHARE,
     MUTAZYME_II_SPECTRUM,
@@ -30,7 +30,7 @@ def simulate_eppcr_library(
 
     Uses the base-specific mutational spectrum (e.g., Agilent GeneMorph II Mutazyme II Table II,
     Taq/Mn2+, or empirical oxo-dNTP spectrum) and frameshift indel fraction, outputting the exact
-    same `LibrarySummary` container as `nnk_oligo.simulate` and `nnk_oligo.qc`.
+    same `LibrarySummary` container as `gg_nnk.simulate` and `gg_nnk.qc`.
     """
     rng = np.random.default_rng(seed)
     seq = ref_seq.upper()
