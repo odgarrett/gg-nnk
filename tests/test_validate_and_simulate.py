@@ -70,3 +70,27 @@ def test_simulator_edit_distance_matches_analytical_expectation():
 
     costs = compare_pooling_costs(oligo_df, primer_df, pricing="idt_uc")
     assert costs["single_pool_total_usd"] < costs["separate_pools_total_usd"]
+
+
+def test_verify_library_catches_template_mispriming_primer():
+    """verify_library must reject an externally supplied primer whose 3' 6-mer matches the target CDS."""
+    cfg = DesignConfig.from_yaml(REPO_ROOT / "examples/avr_pik/design.yaml")
+    seq = cfg.resolve_sequence()
+    plan = plan_fragments(seq, cfg)
+    mut_df = generate_mutant_fragments(plan.fragments_df, seq, max_muts=2)
+    primer_df = generate_primer_dataframe(mut_df, seq, name_prefix="AVR_", seed=42)
+
+    # Inject a reverse primer whose 3' 6-mer matches the reverse complement of an internal CDS stretch
+    bad_primers = primer_df.copy()
+    bad_idx = bad_primers[bad_primers["lib"].notna()].index[0]
+    from gg_nnk.models import rev_comp
+    evil_3p = rev_comp(seq[30:36])  # exact 6-nt 3' match to top strand of ref_seq
+    evil_seq = bad_primers.loc[bad_idx, "primer_seq"][:-6] + evil_3p
+    bad_primers.loc[bad_idx, "primer_seq"] = evil_seq
+    bad_primers.loc[bad_idx, "handle_seq"] = rev_comp(evil_seq)
+
+    bad_oligos = assemble_oligos(mut_df, bad_primers, enzyme="BsaI", spacer="A")
+    report = verify_library(bad_oligos, bad_primers, seq, cfg)
+    assert not report.passed
+    assert any(e.check == "primer_orthogonality" for e in report.errors)
+

@@ -1,0 +1,1124 @@
+{
+  "order_summary": {
+    "total_oligos": 2185,
+    "avrpikd_oligos": 1880,
+    "avrpika_f2_oligos": 305,
+    "idt_excel_rows": 2185,
+    "idt_excel_exact_match": true,
+    "fragments_xlsx_rows": 21,
+    "fragments_wt_exact_match": true,
+    "total_bases": 216348,
+    "min_length_nt": 79,
+    "median_length_nt": 96,
+    "max_length_nt": 116,
+    "n_over_150nt": 0,
+    "n_over_350nt": 0,
+    "counts_by_lib_mut": {
+      "L1": {
+        "M0": 7,
+        "M1": 95,
+        "M2": 599
+      },
+      "L2": {
+        "M0": 7,
+        "M1": 97,
+        "M2": 662
+      },
+      "L3": {
+        "M0": 7,
+        "M1": 95,
+        "M2": 616
+      }
+    }
+  },
+  "assembly_checks": [
+    {
+      "allele": "AVR-PikD",
+      "library": 1,
+      "n_fragments": 6,
+      "overhangs": [
+        "AATG",
+        "GAGA",
+        "CAGA",
+        "TGGT",
+        "AAAT",
+        "GATT",
+        "GCTT"
+      ],
+      "predicted_fidelity": 0.9434,
+      "cds_exact_match": true,
+      "golden_plasmid_exact_match": true
+    },
+    {
+      "allele": "AVR-PikD",
+      "library": 2,
+      "n_fragments": 6,
+      "overhangs": [
+        "AATG",
+        "TTTC",
+        "TTCA",
+        "GGAA",
+        "CTGA",
+        "TAGT",
+        "GCTT"
+      ],
+      "predicted_fidelity": 0.958,
+      "cds_exact_match": true,
+      "golden_plasmid_exact_match": true
+    },
+    {
+      "allele": "AVR-PikD",
+      "library": 3,
+      "n_fragments": 6,
+      "overhangs": [
+        "AATG",
+        "CGAC",
+        "TATC",
+        "TCAG",
+        "ATGA",
+        "GCAA",
+        "GCTT"
+      ],
+      "predicted_fidelity": 0.9883,
+      "cds_exact_match": true,
+      "golden_plasmid_exact_match": true
+    },
+    {
+      "allele": "AVR-PikA",
+      "library": 1,
+      "n_fragments": 6,
+      "overhangs": [
+        "AATG",
+        "GAGA",
+        "CAGA",
+        "TGGT",
+        "AAAT",
+        "GATT",
+        "GCTT"
+      ],
+      "predicted_fidelity": 0.9434,
+      "cds_exact_match": true,
+      "golden_plasmid_exact_match": null
+    },
+    {
+      "allele": "AVR-PikA",
+      "library": 2,
+      "n_fragments": 6,
+      "overhangs": [
+        "AATG",
+        "TTTC",
+        "TTCA",
+        "GGAA",
+        "CTGA",
+        "TAGT",
+        "GCTT"
+      ],
+      "predicted_fidelity": 0.958,
+      "cds_exact_match": true,
+      "golden_plasmid_exact_match": null
+    },
+    {
+      "allele": "AVR-PikA",
+      "library": 3,
+      "n_fragments": 6,
+      "overhangs": [
+        "AATG",
+        "CGAC",
+        "TATC",
+        "TCAG",
+        "ATGA",
+        "GCAA",
+        "GCTT"
+      ],
+      "predicted_fidelity": 0.9883,
+      "cds_exact_match": true,
+      "golden_plasmid_exact_match": null
+    }
+  ],
+  "all_6_assemblies_pass": true,
+  "all_3_pikd_plasmids_pass": true,
+  "primer_specificity_all_pass": true,
+  "primer_specificity": [
+    {
+      "primer_name": "AVR-Pik_NNK_F1OD_F",
+      "matched_oligos": 399,
+      "specificity_pass": true
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_F2OA_F",
+      "matched_oligos": 305,
+      "specificity_pass": true
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_F2OD_F",
+      "matched_oligos": 305,
+      "specificity_pass": true
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_F3OD_F",
+      "matched_oligos": 276,
+      "specificity_pass": true
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_F4OD_F",
+      "matched_oligos": 276,
+      "specificity_pass": true
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_F5OD_F",
+      "matched_oligos": 290,
+      "specificity_pass": true
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_F6OD_F",
+      "matched_oligos": 334,
+      "specificity_pass": true
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_L1M0_R",
+      "matched_oligos": 7,
+      "specificity_pass": true
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_L1M1_R",
+      "matched_oligos": 95,
+      "specificity_pass": true
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_L1M2_R",
+      "matched_oligos": 599,
+      "specificity_pass": true
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_L2M0_R",
+      "matched_oligos": 7,
+      "specificity_pass": true
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_L2M1_R",
+      "matched_oligos": 97,
+      "specificity_pass": true
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_L2M2_R",
+      "matched_oligos": 662,
+      "specificity_pass": true
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_L3M0_R",
+      "matched_oligos": 7,
+      "specificity_pass": true
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_L3M1_R",
+      "matched_oligos": 95,
+      "specificity_pass": true
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_L3M2_R",
+      "matched_oligos": 616,
+      "specificity_pass": true
+    }
+  ],
+  "primer_orthogonality_summary": {
+    "total_primers": 16,
+    "n_pass": 10,
+    "n_fail": 6,
+    "v1_length_nt": 16,
+    "v1_target_tm_c": 54.0,
+    "v2_local_q5_tm_range_c": [
+      57.37,
+      58.86
+    ]
+  },
+  "primer_audit": [
+    {
+      "primer_name": "AVR-Pik_NNK_F1OD_F",
+      "short_name": "F1OD_F",
+      "role": "Fwd",
+      "primer_seq": "CGGTTTGTAGCCAACC",
+      "length_nt": 16,
+      "v1_tm_c": 54.0,
+      "v2_local_q5_tm_c": 58.53,
+      "pass_self_dimer": true,
+      "pass_enzyme_site": true,
+      "pass_template_mispriming": false,
+      "pass_pairwise_homology": true,
+      "pass_pairwise_cross_dimer": true,
+      "overall_pass": false,
+      "template_hit_summary": "3'6-mer CCAACC (-, nt 241-246)",
+      "template_hits": "AVR-PikD(-) 3'6-mer CCAACC (nt 241-246); AVR-PikA_L1L3(-) 3'6-mer CCAACC (nt 241-246); AVR-PikA_L2(-) 3'6-mer CCAACC (nt 241-246)",
+      "homology_partners": "",
+      "homology_hits": "",
+      "cross_dimer_partners": ""
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_F2OA_F",
+      "short_name": "F2OA_F",
+      "role": "Fwd",
+      "primer_seq": "AAGCACTGGGTTTGTC",
+      "length_nt": 16,
+      "v1_tm_c": 54.0,
+      "v2_local_q5_tm_c": 57.37,
+      "pass_self_dimer": true,
+      "pass_enzyme_site": true,
+      "pass_template_mispriming": false,
+      "pass_pairwise_homology": true,
+      "pass_pairwise_cross_dimer": true,
+      "overall_pass": false,
+      "template_hit_summary": "3'6-mer TTTGTC (+, nt 219-224)",
+      "template_hits": "AVR-PikD(+) 3'6-mer TTTGTC (nt 219-224); AVR-PikA_L1L3(+) 3'6-mer TTTGTC (nt 219-224); AVR-PikA_L2(+) 3'6-mer TTTGTC (nt 219-224)",
+      "homology_partners": "",
+      "homology_hits": "",
+      "cross_dimer_partners": ""
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_F2OD_F",
+      "short_name": "F2OD_F",
+      "role": "Fwd",
+      "primer_seq": "ACAAATCGGTTCAGGC",
+      "length_nt": 16,
+      "v1_tm_c": 54.0,
+      "v2_local_q5_tm_c": 57.48,
+      "pass_self_dimer": true,
+      "pass_enzyme_site": true,
+      "pass_template_mispriming": true,
+      "pass_pairwise_homology": false,
+      "pass_pairwise_cross_dimer": true,
+      "overall_pass": false,
+      "template_hit_summary": "",
+      "template_hits": "",
+      "homology_partners": "L3M0_R",
+      "homology_hits": "L3M0_R:self3'(CAGGC)",
+      "cross_dimer_partners": ""
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_F3OD_F",
+      "short_name": "F3OD_F",
+      "role": "Fwd",
+      "primer_seq": "CCGCAATTCGTCGTAC",
+      "length_nt": 16,
+      "v1_tm_c": 54.0,
+      "v2_local_q5_tm_c": 58.52,
+      "pass_self_dimer": true,
+      "pass_enzyme_site": true,
+      "pass_template_mispriming": true,
+      "pass_pairwise_homology": true,
+      "pass_pairwise_cross_dimer": true,
+      "overall_pass": true,
+      "template_hit_summary": "",
+      "template_hits": "",
+      "homology_partners": "",
+      "homology_hits": "",
+      "cross_dimer_partners": ""
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_F4OD_F",
+      "short_name": "F4OD_F",
+      "role": "Fwd",
+      "primer_seq": "GGACGATCTCCTAGGC",
+      "length_nt": 16,
+      "v1_tm_c": 54.0,
+      "v2_local_q5_tm_c": 58.86,
+      "pass_self_dimer": true,
+      "pass_enzyme_site": true,
+      "pass_template_mispriming": true,
+      "pass_pairwise_homology": true,
+      "pass_pairwise_cross_dimer": true,
+      "overall_pass": true,
+      "template_hit_summary": "",
+      "template_hits": "",
+      "homology_partners": "",
+      "homology_hits": "",
+      "cross_dimer_partners": ""
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_F5OD_F",
+      "short_name": "F5OD_F",
+      "role": "Fwd",
+      "primer_seq": "AGGACCACTTGGTAGG",
+      "length_nt": 16,
+      "v1_tm_c": 54.0,
+      "v2_local_q5_tm_c": 57.96,
+      "pass_self_dimer": true,
+      "pass_enzyme_site": true,
+      "pass_template_mispriming": true,
+      "pass_pairwise_homology": false,
+      "pass_pairwise_cross_dimer": true,
+      "overall_pass": false,
+      "template_hit_summary": "",
+      "template_hits": "",
+      "homology_partners": "L3M0_R",
+      "homology_hits": "L3M0_R:self3'(GTAGG)",
+      "cross_dimer_partners": ""
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_F6OD_F",
+      "short_name": "F6OD_F",
+      "role": "Fwd",
+      "primer_seq": "GTATGCGCTTTAGCCC",
+      "length_nt": 16,
+      "v1_tm_c": 54.0,
+      "v2_local_q5_tm_c": 58.39,
+      "pass_self_dimer": true,
+      "pass_enzyme_site": true,
+      "pass_template_mispriming": true,
+      "pass_pairwise_homology": true,
+      "pass_pairwise_cross_dimer": true,
+      "overall_pass": true,
+      "template_hit_summary": "",
+      "template_hits": "",
+      "homology_partners": "",
+      "homology_hits": "",
+      "cross_dimer_partners": ""
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_L1M0_R",
+      "short_name": "L1M0_R",
+      "role": "Rev",
+      "primer_seq": "TCGACTATCGCCAGAC",
+      "length_nt": 16,
+      "v1_tm_c": 54.0,
+      "v2_local_q5_tm_c": 58.32,
+      "pass_self_dimer": true,
+      "pass_enzyme_site": true,
+      "pass_template_mispriming": false,
+      "pass_pairwise_homology": true,
+      "pass_pairwise_cross_dimer": true,
+      "overall_pass": false,
+      "template_hit_summary": "3'6-mer CCAGAC (-, nt 222-227)",
+      "template_hits": "AVR-PikD(-) 3'6-mer CCAGAC (nt 222-227); AVR-PikA_L1L3(-) 3'6-mer CCAGAC (nt 222-227); AVR-PikA_L2(-) 3'6-mer CCAGAC (nt 222-227)",
+      "homology_partners": "",
+      "homology_hits": "",
+      "cross_dimer_partners": ""
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_L1M1_R",
+      "short_name": "L1M1_R",
+      "role": "Rev",
+      "primer_seq": "GCCGCATAAGCTTGAG",
+      "length_nt": 16,
+      "v1_tm_c": 54.0,
+      "v2_local_q5_tm_c": 58.69,
+      "pass_self_dimer": true,
+      "pass_enzyme_site": true,
+      "pass_template_mispriming": true,
+      "pass_pairwise_homology": true,
+      "pass_pairwise_cross_dimer": true,
+      "overall_pass": true,
+      "template_hit_summary": "",
+      "template_hits": "",
+      "homology_partners": "",
+      "homology_hits": "",
+      "cross_dimer_partners": ""
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_L1M2_R",
+      "short_name": "L1M2_R",
+      "role": "Rev",
+      "primer_seq": "TTTGGAACGCTTCAGC",
+      "length_nt": 16,
+      "v1_tm_c": 54.0,
+      "v2_local_q5_tm_c": 58.11,
+      "pass_self_dimer": true,
+      "pass_enzyme_site": true,
+      "pass_template_mispriming": true,
+      "pass_pairwise_homology": true,
+      "pass_pairwise_cross_dimer": true,
+      "overall_pass": true,
+      "template_hit_summary": "",
+      "template_hits": "",
+      "homology_partners": "",
+      "homology_hits": "",
+      "cross_dimer_partners": ""
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_L2M0_R",
+      "short_name": "L2M0_R",
+      "role": "Rev",
+      "primer_seq": "GTGGAACCTGCGAATC",
+      "length_nt": 16,
+      "v1_tm_c": 54.0,
+      "v2_local_q5_tm_c": 58.23,
+      "pass_self_dimer": true,
+      "pass_enzyme_site": true,
+      "pass_template_mispriming": true,
+      "pass_pairwise_homology": true,
+      "pass_pairwise_cross_dimer": true,
+      "overall_pass": true,
+      "template_hit_summary": "",
+      "template_hits": "",
+      "homology_partners": "",
+      "homology_hits": "",
+      "cross_dimer_partners": ""
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_L2M1_R",
+      "short_name": "L2M1_R",
+      "role": "Rev",
+      "primer_seq": "CAGCACCATCCTTTCG",
+      "length_nt": 16,
+      "v1_tm_c": 54.0,
+      "v2_local_q5_tm_c": 58.25,
+      "pass_self_dimer": true,
+      "pass_enzyme_site": true,
+      "pass_template_mispriming": true,
+      "pass_pairwise_homology": true,
+      "pass_pairwise_cross_dimer": true,
+      "overall_pass": true,
+      "template_hit_summary": "",
+      "template_hits": "",
+      "homology_partners": "",
+      "homology_hits": "",
+      "cross_dimer_partners": ""
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_L2M2_R",
+      "short_name": "L2M2_R",
+      "role": "Rev",
+      "primer_seq": "TCAGGACGATACCCTG",
+      "length_nt": 16,
+      "v1_tm_c": 54.0,
+      "v2_local_q5_tm_c": 57.65,
+      "pass_self_dimer": true,
+      "pass_enzyme_site": true,
+      "pass_template_mispriming": true,
+      "pass_pairwise_homology": true,
+      "pass_pairwise_cross_dimer": true,
+      "overall_pass": true,
+      "template_hit_summary": "",
+      "template_hits": "",
+      "homology_partners": "",
+      "homology_hits": "",
+      "cross_dimer_partners": ""
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_L3M0_R",
+      "short_name": "L3M0_R",
+      "role": "Rev",
+      "primer_seq": "TTACAGGCCGTAGGTC",
+      "length_nt": 16,
+      "v1_tm_c": 54.0,
+      "v2_local_q5_tm_c": 58.32,
+      "pass_self_dimer": true,
+      "pass_enzyme_site": true,
+      "pass_template_mispriming": true,
+      "pass_pairwise_homology": false,
+      "pass_pairwise_cross_dimer": true,
+      "overall_pass": false,
+      "template_hit_summary": "",
+      "template_hits": "",
+      "homology_partners": "F2OD_F, F5OD_F",
+      "homology_hits": "F2OD_F:other3'(CAGGC); F5OD_F:other3'(GTAGG)",
+      "cross_dimer_partners": ""
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_L3M1_R",
+      "short_name": "L3M1_R",
+      "role": "Rev",
+      "primer_seq": "GAGTTGACCGGCAATC",
+      "length_nt": 16,
+      "v1_tm_c": 54.0,
+      "v2_local_q5_tm_c": 58.23,
+      "pass_self_dimer": true,
+      "pass_enzyme_site": true,
+      "pass_template_mispriming": true,
+      "pass_pairwise_homology": true,
+      "pass_pairwise_cross_dimer": true,
+      "overall_pass": true,
+      "template_hit_summary": "",
+      "template_hits": "",
+      "homology_partners": "",
+      "homology_hits": "",
+      "cross_dimer_partners": ""
+    },
+    {
+      "primer_name": "AVR-Pik_NNK_L3M2_R",
+      "short_name": "L3M2_R",
+      "role": "Rev",
+      "primer_seq": "GCGGATAAAGTGCCTC",
+      "length_nt": 16,
+      "v1_tm_c": 54.0,
+      "v2_local_q5_tm_c": 57.98,
+      "pass_self_dimer": true,
+      "pass_enzyme_site": true,
+      "pass_template_mispriming": true,
+      "pass_pairwise_homology": true,
+      "pass_pairwise_cross_dimer": true,
+      "overall_pass": true,
+      "template_hit_summary": "",
+      "template_hits": "",
+      "homology_partners": "",
+      "homology_hits": "",
+      "cross_dimer_partners": ""
+    }
+  ],
+  "overhang_audit": {
+    "v1_manual": {
+      "L1": {
+        "overhangs": [
+          "AATG",
+          "GAGA",
+          "CAGA",
+          "TGGT",
+          "AAAT",
+          "GATT",
+          "GCTT"
+        ],
+        "fidelity": 0.9434,
+        "total_correct_counts": 4002,
+        "total_offtarget_counts": 30,
+        "clashes": [
+          {
+            "pair": "GATT\u00d7GCTT",
+            "oh_a": "GATT",
+            "oh_b": "GCTT",
+            "offtarget_count": 21,
+            "breakdown": "GATT/AAGC=9, AATC/GCTT=12"
+          },
+          {
+            "pair": "AATG\u00d7GATT",
+            "oh_a": "AATG",
+            "oh_b": "GATT",
+            "offtarget_count": 5,
+            "breakdown": "AATG/GATT=3, CATT/AATC=2"
+          },
+          {
+            "pair": "GAGA\u00d7CAGA",
+            "oh_a": "GAGA",
+            "oh_b": "CAGA",
+            "offtarget_count": 3,
+            "breakdown": "GAGA/TCTG=1, TCTC/CAGA=2"
+          },
+          {
+            "pair": "AAAT\u00d7GCTT",
+            "oh_a": "AAAT",
+            "oh_b": "GCTT",
+            "offtarget_count": 1,
+            "breakdown": "ATTT/AAGC=1"
+          }
+        ]
+      },
+      "L2": {
+        "overhangs": [
+          "AATG",
+          "TTTC",
+          "TTCA",
+          "GGAA",
+          "CTGA",
+          "TAGT",
+          "GCTT"
+        ],
+        "fidelity": 0.958,
+        "total_correct_counts": 4427,
+        "total_offtarget_counts": 30,
+        "clashes": [
+          {
+            "pair": "TTTC\u00d7GGAA",
+            "oh_a": "TTTC",
+            "oh_b": "GGAA",
+            "offtarget_count": 24,
+            "breakdown": "TTTC/GGAA=20, GAAA/TTCC=4"
+          },
+          {
+            "pair": "TTCA\u00d7GGAA",
+            "oh_a": "TTCA",
+            "oh_b": "GGAA",
+            "offtarget_count": 6,
+            "breakdown": "TTCA/GGAA=4, TGAA/TTCC=2"
+          }
+        ]
+      },
+      "L3": {
+        "overhangs": [
+          "AATG",
+          "CGAC",
+          "TATC",
+          "TCAG",
+          "ATGA",
+          "GCAA",
+          "GCTT"
+        ],
+        "fidelity": 0.9883,
+        "total_correct_counts": 3955,
+        "total_offtarget_counts": 8,
+        "clashes": [
+          {
+            "pair": "TCAG\u00d7ATGA",
+            "oh_a": "TCAG",
+            "oh_b": "ATGA",
+            "offtarget_count": 5,
+            "breakdown": "TCAG/ATGA=4, CTGA/TCAT=1"
+          },
+          {
+            "pair": "CGAC\u00d7CGAC",
+            "oh_a": "CGAC",
+            "oh_b": "CGAC",
+            "offtarget_count": 2,
+            "breakdown": "CGAC/CGAC=0, GTCG/GTCG=2"
+          },
+          {
+            "pair": "GCAA\u00d7GCTT",
+            "oh_a": "GCAA",
+            "oh_b": "GCTT",
+            "offtarget_count": 1,
+            "breakdown": "TTGC/GCTT=1"
+          }
+        ]
+      }
+    },
+    "v2_auto_planner": {
+      "L1": {
+        "overhangs": [
+          "AATG",
+          "GAGA",
+          "AGAA",
+          "CTGG",
+          "TCCA",
+          "TGAT",
+          "GCTT"
+        ],
+        "fidelity": 1.0,
+        "total_correct_counts": 4242,
+        "total_offtarget_counts": 0,
+        "clashes": []
+      },
+      "L2": {
+        "overhangs": [
+          "AATG",
+          "TTTC",
+          "ATGT",
+          "TTCT",
+          "TCTG",
+          "GGAT",
+          "GCTT"
+        ],
+        "fidelity": 1.0,
+        "total_correct_counts": 4409,
+        "total_offtarget_counts": 0,
+        "clashes": []
+      },
+      "L3": {
+        "overhangs": [
+          "AATG",
+          "AGAG",
+          "AGGT",
+          "CAGA",
+          "TGAA",
+          "TGTC",
+          "GCTT"
+        ],
+        "fidelity": 1.0,
+        "total_correct_counts": 3990,
+        "total_offtarget_counts": 0,
+        "clashes": []
+      }
+    }
+  },
+  "bsai_hazards": {
+    "wt_internal_bsai_sites": 0,
+    "n_1nnk_hazard_windows_avrpikd": 4,
+    "n_1nnk_hazard_codons_avrpikd": 4,
+    "n_1nnk_extra_windows_avrpika_f2": 0,
+    "n_2nnk_only_hazard_windows_avrpikd": 25,
+    "n_total_hazard_windows_avrpikd": 29,
+    "per_codon_1nnk_hazards": [
+      {
+        "codon_1idx": 1,
+        "wt_residue": "E1",
+        "wt_codon": "GAA",
+        "total_cleavage_prob": 0.03125,
+        "total_cleavage_pct": 3.12,
+        "affected_oligos_in_32": 1,
+        "strands": [
+          "-"
+        ],
+        "windows": [
+          "NNKACC"
+        ],
+        "suggestion": "Swap WT codon 2 (T: ACC -> ACT) to eliminate internal BsaI site."
+      },
+      {
+        "codon_1idx": 11,
+        "wt_residue": "A11",
+        "wt_codon": "GCC",
+        "total_cleavage_prob": 0.0625,
+        "total_cleavage_pct": 6.25,
+        "affected_oligos_in_32": 2,
+        "strands": [
+          "-"
+        ],
+        "windows": [
+          "GAGANN"
+        ],
+        "suggestion": "Swap WT codon 9 (K: AAG -> AAA) to eliminate internal BsaI site."
+      },
+      {
+        "codon_1idx": 64,
+        "wt_residue": "V64",
+        "wt_codon": "GTT",
+        "total_cleavage_prob": 0.03125,
+        "total_cleavage_pct": 3.12,
+        "affected_oligos_in_32": 1,
+        "strands": [
+          "+"
+        ],
+        "windows": [
+          "GGNNKC"
+        ],
+        "suggestion": "Consider using an alternative Type IIS enzyme or silent flanking mutation near codons [63, 64, 65]."
+      },
+      {
+        "codon_1idx": 88,
+        "wt_residue": "K88",
+        "wt_codon": "AAA",
+        "total_cleavage_prob": 0.5,
+        "total_cleavage_pct": 50.0,
+        "affected_oligos_in_32": 16,
+        "strands": [
+          "-"
+        ],
+        "windows": [
+          "KAGACC"
+        ],
+        "suggestion": "Swap WT codon 89 (R: AGA -> CGT) to eliminate internal BsaI site."
+      }
+    ],
+    "per_window_2nnk_only_hazards": [
+      {
+        "nt_start": 26,
+        "strand": "-",
+        "codons_1idx": [
+          9,
+          10,
+          11
+        ],
+        "center_codon": 10.0,
+        "window": "KAGANN",
+        "cleavage_pct": 3.125
+      },
+      {
+        "nt_start": 52,
+        "strand": "+",
+        "codons_1idx": [
+          18,
+          19,
+          20
+        ],
+        "center_codon": 19.0,
+        "window": "NKNNKC",
+        "cleavage_pct": 0.3906
+      },
+      {
+        "nt_start": 67,
+        "strand": "+",
+        "codons_1idx": [
+          23,
+          24,
+          25
+        ],
+        "center_codon": 24.0,
+        "window": "NKNNKC",
+        "cleavage_pct": 0.3906
+      },
+      {
+        "nt_start": 70,
+        "strand": "+",
+        "codons_1idx": [
+          24,
+          25,
+          26
+        ],
+        "center_codon": 25.0,
+        "window": "NKNNKC",
+        "cleavage_pct": 0.3906
+      },
+      {
+        "nt_start": 79,
+        "strand": "+",
+        "codons_1idx": [
+          27,
+          28,
+          29
+        ],
+        "center_codon": 28.0,
+        "window": "NKNNKC",
+        "cleavage_pct": 0.3906
+      },
+      {
+        "nt_start": 85,
+        "strand": "+",
+        "codons_1idx": [
+          29,
+          30,
+          31
+        ],
+        "center_codon": 30.0,
+        "window": "NKNNKC",
+        "cleavage_pct": 0.3906
+      },
+      {
+        "nt_start": 103,
+        "strand": "+",
+        "codons_1idx": [
+          35,
+          36,
+          37
+        ],
+        "center_codon": 36.0,
+        "window": "GGNNKN",
+        "cleavage_pct": 0.7812
+      },
+      {
+        "nt_start": 122,
+        "strand": "+",
+        "codons_1idx": [
+          41,
+          42,
+          43
+        ],
+        "center_codon": 42.0,
+        "window": "KGTCNN",
+        "cleavage_pct": 3.125
+      },
+      {
+        "nt_start": 124,
+        "strand": "+",
+        "codons_1idx": [
+          42,
+          43,
+          44
+        ],
+        "center_codon": 43.0,
+        "window": "NKNNKC",
+        "cleavage_pct": 0.3906
+      },
+      {
+        "nt_start": 125,
+        "strand": "-",
+        "codons_1idx": [
+          42,
+          43,
+          44
+        ],
+        "center_codon": 43.0,
+        "window": "KAGANN",
+        "cleavage_pct": 3.125
+      },
+      {
+        "nt_start": 148,
+        "strand": "+",
+        "codons_1idx": [
+          50,
+          51,
+          52
+        ],
+        "center_codon": 51.0,
+        "window": "NKTCTN",
+        "cleavage_pct": 3.125
+      },
+      {
+        "nt_start": 151,
+        "strand": "+",
+        "codons_1idx": [
+          51,
+          52,
+          53
+        ],
+        "center_codon": 52.0,
+        "window": "NKTCTN",
+        "cleavage_pct": 3.125
+      },
+      {
+        "nt_start": 157,
+        "strand": "+",
+        "codons_1idx": [
+          53,
+          54,
+          55
+        ],
+        "center_codon": 54.0,
+        "window": "GGNNKN",
+        "cleavage_pct": 0.7812
+      },
+      {
+        "nt_start": 175,
+        "strand": "+",
+        "codons_1idx": [
+          59,
+          60,
+          61
+        ],
+        "center_codon": 60.0,
+        "window": "NKNNKC",
+        "cleavage_pct": 0.3906
+      },
+      {
+        "nt_start": 187,
+        "strand": "+",
+        "codons_1idx": [
+          63,
+          64,
+          65
+        ],
+        "center_codon": 64.0,
+        "window": "NKNNKC",
+        "cleavage_pct": 0.3906
+      },
+      {
+        "nt_start": 187,
+        "strand": "+",
+        "codons_1idx": [
+          63,
+          64,
+          65
+        ],
+        "center_codon": 64.0,
+        "window": "GGNNKN",
+        "cleavage_pct": 0.7812
+      },
+      {
+        "nt_start": 199,
+        "strand": "+",
+        "codons_1idx": [
+          67,
+          68,
+          69
+        ],
+        "center_codon": 68.0,
+        "window": "NKTCTN",
+        "cleavage_pct": 3.125
+      },
+      {
+        "nt_start": 220,
+        "strand": "+",
+        "codons_1idx": [
+          74,
+          75,
+          76
+        ],
+        "center_codon": 75.0,
+        "window": "NKTCTN",
+        "cleavage_pct": 3.125
+      },
+      {
+        "nt_start": 244,
+        "strand": "+",
+        "codons_1idx": [
+          82,
+          83,
+          84
+        ],
+        "center_codon": 83.0,
+        "window": "GGNNKN",
+        "cleavage_pct": 0.7812
+      },
+      {
+        "nt_start": 262,
+        "strand": "+",
+        "codons_1idx": [
+          88,
+          89,
+          90
+        ],
+        "center_codon": 89.0,
+        "window": "NKNNKC",
+        "cleavage_pct": 0.3906
+      },
+      {
+        "nt_start": 263,
+        "strand": "-",
+        "codons_1idx": [
+          88,
+          89,
+          90
+        ],
+        "center_codon": 89.0,
+        "window": "KAGANN",
+        "cleavage_pct": 3.125
+      },
+      {
+        "nt_start": 44,
+        "strand": "-",
+        "codons_1idx": [
+          15,
+          16,
+          17
+        ],
+        "center_codon": 16.0,
+        "window": "KAGANN",
+        "cleavage_pct": 3.125
+      },
+      {
+        "nt_start": 50,
+        "strand": "-",
+        "codons_1idx": [
+          17,
+          18,
+          19
+        ],
+        "center_codon": 18.0,
+        "window": "KAGANN",
+        "cleavage_pct": 3.125
+      },
+      {
+        "nt_start": 229,
+        "strand": "+",
+        "codons_1idx": [
+          77,
+          78,
+          79
+        ],
+        "center_codon": 78.0,
+        "window": "NKNNKC",
+        "cleavage_pct": 0.3906
+      },
+      {
+        "nt_start": 232,
+        "strand": "+",
+        "codons_1idx": [
+          78,
+          79,
+          80
+        ],
+        "center_codon": 79.0,
+        "window": "NKNNKC",
+        "cleavage_pct": 0.3906
+      }
+    ],
+    "avrpika_extra_1nnk_hazards": []
+  },
+  "v2_verify_library_avrpikd": {
+    "passed": false,
+    "n_errors": 5,
+    "n_warnings": 29,
+    "error_categories": {
+      "primer_orthogonality": 5
+    },
+    "warning_categories": {
+      "type_iis_nnk": 29
+    },
+    "errors": [
+      {
+        "check": "primer_orthogonality",
+        "message": "Primer AVR-Pik_NNK_F1OD_F (CGGTTTGTAGCCAACC) fails pairwise orthogonality, template-mispriming, or enzyme-site check."
+      },
+      {
+        "check": "primer_orthogonality",
+        "message": "Primer AVR-Pik_NNK_F2OD_F (ACAAATCGGTTCAGGC) fails pairwise orthogonality, template-mispriming, or enzyme-site check."
+      },
+      {
+        "check": "primer_orthogonality",
+        "message": "Primer AVR-Pik_NNK_F5OD_F (AGGACCACTTGGTAGG) fails pairwise orthogonality, template-mispriming, or enzyme-site check."
+      },
+      {
+        "check": "primer_orthogonality",
+        "message": "Primer AVR-Pik_NNK_L1M0_R (TCGACTATCGCCAGAC) fails pairwise orthogonality, template-mispriming, or enzyme-site check."
+      },
+      {
+        "check": "primer_orthogonality",
+        "message": "Primer AVR-Pik_NNK_L3M0_R (TTACAGGCCGTAGGTC) fails pairwise orthogonality, template-mispriming, or enzyme-site check."
+      }
+    ]
+  }
+}

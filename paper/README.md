@@ -2,7 +2,7 @@
 
 This directory contains all study-specific datasets, reference sequences, epPCR simulations, information-density math, and technoeconomic modeling used to benchmark **single-pool multiplexed NNK Golden Gate mutagenesis** (`gg-nnk`, building on [Frei et al., 2025](https://www.nature.com/articles/s41551-025-01353-4)) against error-prone PCR (empirical oxo-dNTP epPCR and simulated Agilent GeneMorph II Mutazyme II).
 
-All scripts here import from the reusable `gg_nnk` package (strict one-way dependency).
+All scripts here import from the reusable `gg_nnk` package (strict one-way dependency). For a step-by-step audit of every equation, simulation assumption, and analysis script in `paper/analysis/`, see [`PAPER_CODE_WALKTHROUGH.md`](PAPER_CODE_WALKTHROUGH.md) (companion to [`../CODE_WALKTHROUGH.md`](../CODE_WALKTHROUGH.md) for the reusable package).
 
 ---
 
@@ -22,15 +22,18 @@ uv sync --extra dev --extra paper
   * `fig4_nnk_vs_eppcr_benchmark` — Side-by-side comparison of Empirical AVR-Pik NNK-GGA, Empirical Pikh-1 oxo-dNTP epPCR, and Simulated GeneMorph II (Mutazyme II) including accessible AA heatmaps, 12-channel nucleotide substitution spectra, and variant fate breakdown.
   * `fig5_info_density_technoeconomics` — Per-site effective alphabet ($N_{\text{eff}} = 2^H$), sampling occupancy curves vs. the single-nt genetic code ceiling, and the empirically parameterized 2D **Cost per Unit of Information** Phase Diagram ($L_{\text{mut}}$ vs. total downstream screening spend $C_{\text{screen}}$), annotated with literature-grounded screening cost benchmarks.
   * `fig6_indel_forensics_v1_to_v2` — Empirical indel forensics of the v1 prototype AVR-PikA/D NNK library (size/origin split, junction-locked large deletions vs. flat `-1 nt` synthesis background, molecular proof of the `-111 nt` `L1M0_R` mispriming chimera, and codon 88 NNK-BsaI depletion) paired directly with the algorithmic upgrades delivered in `gg-nnk` v2.
+  * `figS1_v1_order_qc_audit` — **Supplemental Figure S1:** Retrospective `gg-nnk` v2 QC audit of the 4 archived experimental v1 order files (`paper/references/v1_experimental/`): 16-primer × 5-rule orthogonality matrix (10/16 PASS, 6/16 FAIL), Pryor 2020 overhang off-target clash profile vs. v2 auto-plan, 2,185-oligo length distribution & integrity scorecard (2,185/2,185 IDT Excel match; 6/6 in silico CDS & 3/3 plasmid assemblies PASS), and codon-level NNK-induced BsaI cleavage hazard map.
 * **Processed Data (`paper/data/processed/`):**
-  * `summary_metrics.json` — Master table of exact empirical, simulated, technoeconomic, and v1 prototype forensic values referenced in the manuscript.
+  * `summary_metrics.json` — Master table of exact empirical, simulated, technoeconomic, v1 prototype forensic, and retrospective v1 QC audit values referenced in the manuscript.
+  * `v1_qc_audit.json` & `v1_primer_audit.csv` — Complete `gg-nnk` v2 QC audit summary and 16×5 per-primer rule matrix for the archived experimental v1 order.
   * `indel_forensics_summary.csv` — Breakdown of empirical indel size classes and top junction mis-ligation species in AVR-Pik NNK v1.
   * `information_density_table.csv` — Formal Shannon entropy, $N_{\text{eff}}$, stop/synonymous rates, and $k = 1, 2, 3$ combinatorial gains.
   * `cost_scaling_idt_uc.csv` & `cost_scaling_idt_standard.csv` — Full build-cost scaling tables.
   * `avrpik_nnk_variants.csv.gz` & `pikh1_oxo_eppcr_variants.csv.gz` — Processed variant count tables.
 * **References & Provenance (`paper/references/`):**
-  * `screening_cost_benchmarks.md` & `screening_cost_benchmarks.csv` — Primary peer-reviewed cost benchmarks for high-throughput quantitative protein screens (droplet microfluidics, pooled DMS/cDNA display, Y2H + NGS, uSort-M clonal parsing, robotic plate + evSeq/LevSeq, mammalian multiwell/ELISA, and purified mammalian biophysical panels) used to ground Figure 5C.
-  * `avr_pikd_fragments.csv` & `v1_prototype_primers.csv` — Exact manual fragment splits and 16 prototype 2D PCR handles (`16 nt`, $T_m = 54\,^\circ\text{C}$) used to synthesize the empirical AVR-PikA/D NNK library.
+  * `v1_experimental/` — Complete archived experimental v1 order files used to synthesize the empirical AVR-PikA/D NNK library (`AVR-Pik_fragments.xlsx`, `all_oligos_3-libs_no_stop.csv`, `all_oligos_3-libs_idt_no_stop.xlsx`, `primers.csv`).
+  * `screening_cost_benchmarks.md` & `screening_cost_benchmarks.csv` — Primary peer-reviewed cost benchmarks for high-throughput quantitative protein screens (droplet microfluidics, pooled DMS/cDNA display, YSD + FACS + NGS, Y2H + NGS, uSort-M clonal parsing, robotic plate + evSeq/LevSeq, mammalian multiwell/ELISA, and purified mammalian biophysical panels) used to ground Figure 5C.
+  * `avr_pikd_fragments.csv` & `v1_prototype_primers.csv` — CSV exports of the manual fragment splits and 16 prototype 2D PCR handles (`16 nt`, $T_m = 54\,^\circ\text{C}$).
 
 ---
 

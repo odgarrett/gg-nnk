@@ -83,4 +83,4 @@ Three focused Jupyter notebooks wrap the exact same Python API:
 └── paper/                   # Self-contained preprint data, benchmarks & figure scripts
 ```
 
-To reproduce the preprint analyses (AVR-PikA/D NNK vs. Pikh-1 oxo-epPCR vs. simulated GeneMorph II, formal information-density math, and the technoeconomic break-even phase diagram), see [`paper/README.md`](paper/README.md).
+To reproduce the preprint analyses (AVR-PikA/D NNK vs. Pikh-1 oxo-epPCR vs. simulated GeneMorph II, formal information-density math, technoeconomic break-even phase diagram, empirical indel forensics, and retrospective v1 experimental QC audit), see [`paper/README.md`](paper/README.md) and [`paper/PAPER_CODE_WALKTHROUGH.md`](paper/PAPER_CODE_WALKTHROUGH.md).

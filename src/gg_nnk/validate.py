@@ -255,17 +255,22 @@ def verify_library(
             )
         )
 
-    # 3. Primer matrix specificity & full pairwise orthogonality
+    # 3. Primer matrix specificity & full pairwise + template-mispriming orthogonality
     primer_seqs = primer_df["primer_seq"].astype(str).str.upper().tolist()
     primer_names = primer_df["primer_name"].astype(str).tolist()
     for i in range(len(primer_seqs)):
         others = [primer_seqs[j] for j in range(len(primer_seqs)) if j != i]
-        if not check_orthogonality(primer_seqs[i], others, enzyme_spec=spec):
+        if not check_orthogonality(
+            primer_seqs[i],
+            others,
+            forbidden_templates=[ref_u],
+            enzyme_spec=spec,
+        ):
             errors.append(
                 QCIssue(
                     "error",
                     "primer_orthogonality",
-                    f"Primer {primer_names[i]} ({primer_seqs[i]}) fails pairwise orthogonality or enzyme-site check.",
+                    f"Primer {primer_names[i]} ({primer_seqs[i]}) fails pairwise orthogonality, template-mispriming, or enzyme-site check.",
                 )
             )
 

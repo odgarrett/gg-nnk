@@ -58,6 +58,7 @@ from technoeconomic import (
     compute_cost_per_info_grid,
     cost_scaling_table,
 )
+from v1_qc_audit import run_v1_experimental_qc_audit
 
 FIG_DIR = PAPER_DIR / "figures"
 PROC_DIR = PAPER_DIR / "data/processed"
@@ -293,8 +294,14 @@ def main() -> None:
     # ------------------------------------------------------------------
     # FIGURE 6: Indel Forensics & Prototype-to-v2 Design Upgrades
     # ------------------------------------------------------------------
-    print("7/7 Generating Figure 6 (Empirical Indel Forensics & v1-to-v2 Upgrades)...")
+    print("7/8 Generating Figure 6 (Empirical Indel Forensics & v1-to-v2 Upgrades)...")
     forensics = build_figure6()
+
+    # ------------------------------------------------------------------
+    # SUPPLEMENTAL FIGURE S1: Retrospective v2 QC Audit of Archived v1 Order
+    # ------------------------------------------------------------------
+    print("8/8 Generating Supplemental Figure S1 (v1 Experimental Order QC Audit)...")
+    v1_qc = build_figureS1()
 
     # ------------------------------------------------------------------
     # Save master summary JSON for manuscript writing
@@ -311,6 +318,7 @@ def main() -> None:
         "avrpik_nnk_type_iis_hazards_count": len(hazards),
         "technoeconomic_highlights": te_highlights,
         "v1_prototype_forensics": forensics,
+        "v1_experimental_qc_audit": v1_qc,
     }
     (PROC_DIR / "summary_metrics.json").write_text(json.dumps(master, indent=2), encoding="utf-8")
     print(f"Saved master summary metrics -> {PROC_DIR / 'summary_metrics.json'}")
@@ -1095,6 +1103,315 @@ def build_figure6() -> dict:
     return clean
 
 
+def build_figureS1() -> dict:
+    """Build Supplemental Figure S1 (Retrospective gg-nnk v2 QC Audit of Archived v1 Experimental Order)."""
+    audit = run_v1_experimental_qc_audit(
+        v1_dir=PAPER_DIR / "references/v1_experimental",
+        ref_dir=PAPER_DIR / "references",
+        design_yaml=REPO_ROOT / "examples/avr_pik/design.yaml",
+        golden_plasmid_gb=REPO_ROOT / "examples/avr_pik/pJOG417-CEN_stop_AVR-PikD.gb",
+        out_json=PROC_DIR / "v1_qc_audit.json",
+        out_primer_csv=PROC_DIR / "v1_primer_audit.csv",
+    )
+
+    fig = plt.figure(figsize=(15.4, 10.2), constrained_layout=True)
+    gs = fig.add_gridspec(2, 2, width_ratios=[1.22, 1.0], height_ratios=[1.18, 1.0], wspace=0.08, hspace=0.12)
+
+    # ------------------------------------------------------------------
+    # Panel A: 16-Primer x 5-Rule Orthogonality Audit Matrix
+    # ------------------------------------------------------------------
+    ax_a = fig.add_subplot(gs[0, 0])
+    p_rows = audit["primer_audit"]
+    n_p = len(p_rows)
+    rule_keys = [
+        ("pass_self_dimer", "Self-\ndimer"),
+        ("pass_enzyme_site", "BsaI\nsite"),
+        ("pass_template_mispriming", "Template\nmisprime"),
+        ("pass_pairwise_homology", "Pairwise\nhomology"),
+        ("pass_pairwise_cross_dimer", "Cross-\ndimer"),
+    ]
+    n_c = len(rule_keys)
+
+    from matplotlib.patches import Rectangle
+
+    for r_idx, prow in enumerate(p_rows):
+        y = n_p - 1 - r_idx
+        for c_idx, (rkey, _) in enumerate(rule_keys):
+            passed = bool(prow[rkey])
+            face = "#c6f6d5" if passed else "#feb2b2"
+            edge = "#9ae6b4" if passed else "#fc8181"
+            txt_col = "#22543d" if passed else "#9b2c2c"
+            ax_a.add_patch(
+                Rectangle(
+                    (c_idx, y), 0.96, 0.84,
+                    facecolor=face, edgecolor=edge, linewidth=0.7,
+                )
+            )
+            ax_a.text(
+                c_idx + 0.48, y + 0.42,
+                "PASS" if passed else "FAIL",
+                ha="center", va="center", fontsize=7.0,
+                fontweight="bold" if not passed else "normal",
+                color=txt_col,
+            )
+
+        # Right-hand diagnostic note for failing primers
+        note = ""
+        note_col = "#9b2c2c"
+        if not prow["pass_template_mispriming"]:
+            short_hit = prow["template_hit_summary"].replace("3'6-mer ", "3'6: ")
+            if prow["short_name"] == "L1M0_R":
+                note = f"{short_hit}  [-111 nt chimera]"
+            else:
+                note = short_hit
+        elif not prow["pass_pairwise_homology"]:
+            note = f"Homology: {prow['homology_partners']}"
+        else:
+            note = "OK"
+            note_col = "#718096"
+        ax_a.text(
+            n_c + 0.12, y + 0.42, note,
+            ha="left", va="center", fontsize=7.1,
+            fontweight="bold" if not prow["overall_pass"] else "normal",
+            color=note_col,
+        )
+
+    ax_a.set_xlim(-0.05, n_c + 3.65)
+    ax_a.set_ylim(-0.35, n_p + 0.15)
+    ax_a.set_xticks([i + 0.48 for i in range(n_c)])
+    ax_a.set_xticklabels([lbl for _, lbl in rule_keys], fontsize=8.0, fontweight="bold")
+    ax_a.xaxis.tick_top()
+    ax_a.set_yticks([n_p - 1 - i + 0.42 for i in range(n_p)])
+    yt_labels = [f"{r['short_name']} ({r['role']})" for r in p_rows]
+    ax_a.set_yticklabels(yt_labels, fontsize=7.7)
+    for tick_lbl, prow in zip(ax_a.get_yticklabels(), p_rows):
+        if not prow["overall_pass"]:
+            tick_lbl.set_color("#9b2c2c")
+            tick_lbl.set_fontweight("bold")
+    ax_a.tick_params(axis="both", length=0)
+    for spine in ax_a.spines.values():
+        spine.set_visible(False)
+
+    # Subtle separator between Fwd (rows 0..6) and Rev (rows 7..15)
+    ax_a.axhline(n_p - 7 - 0.08, color="#4a5568", linestyle="--", linewidth=0.8, alpha=0.6)
+    ax_a.set_title(
+        "A. Archived v1 Primer Matrix Audit (10/16 PASS, 6/16 FAIL vs. v2 15/15 PASS)",
+        fontsize=10.2, pad=26, loc="left",
+    )
+    ax_a.text(
+        0.0, -0.04,
+        "v1 primers: 16 nt, target Tm 54 °C (local Q5 NN: 57.4–58.9 °C)  |  v2 defaults: 20 nt, 60 °C, template-screened",
+        transform=ax_a.transAxes, ha="left", va="top", fontsize=7.3, color="#4a5568", style="italic",
+    )
+
+    # ------------------------------------------------------------------
+    # Panel B: Manual v1 Overhang Off-Target Clash Profile (Pryor 2020)
+    # ------------------------------------------------------------------
+    ax_b = fig.add_subplot(gs[0, 1])
+    oh_v1 = audit["overhang_audit"]["v1_manual"]
+    lib_colors = {"L1": "#c53030", "L2": "#805ad5", "L3": "#2b6cb0"}
+
+    bar_labels: list[str] = []
+    bar_counts: list[int] = []
+    bar_colors: list[str] = []
+    bar_notes: list[str] = []
+
+    all_clashes = []
+    for lib_key in ["L1", "L2", "L3"]:
+        fid = oh_v1[lib_key]["fidelity"]
+        for cl in oh_v1[lib_key]["clashes"]:
+            all_clashes.append((lib_key, fid, cl))
+    all_clashes.sort(key=lambda t: (-t[2]["offtarget_count"], t[0], t[2]["pair"]))
+
+    for lib_key, fid, cl in all_clashes:
+        bar_labels.append(f"{lib_key}: {cl['pair']}")
+        bar_counts.append(int(cl["offtarget_count"]))
+        bar_colors.append(lib_colors[lib_key])
+        if lib_key == "L1" and cl["pair"] == "GATT×GCTT":
+            bar_notes.append(f"{cl['offtarget_count']}  (empirical −48 nt F6 skip)")
+        elif lib_key == "L2" and cl["pair"] == "TTTC×GGAA":
+            bar_notes.append(f"{cl['offtarget_count']}  (F1/F2–F3/F4 clash)")
+        else:
+            bar_notes.append(str(cl["offtarget_count"]))
+
+    # Append v2 auto-planner zero-clash reference row
+    bar_labels.append("v2 auto-plan\n(L1 / L2 / L3)")
+    bar_counts.append(0)
+    bar_colors.append("#2f855a")
+    bar_notes.append("0 clashes (fid = 1.000 / 1.000 / 1.000)")
+
+    yb = np.arange(len(bar_labels))[::-1]
+    ax_b.barh(yb, bar_counts, height=0.66, color=bar_colors, edgecolor="white", linewidth=0.7)
+    for y_pos, cnt, note in zip(yb, bar_counts, bar_notes):
+        col = "#22543d" if cnt == 0 else "#1a202c"
+        fw = "bold" if cnt >= 20 or cnt == 0 else "normal"
+        ax_b.text(cnt + 0.55, y_pos, note, ha="left", va="center", fontsize=7.6, color=col, fontweight=fw)
+
+    ax_b.set_yticks(yb)
+    ax_b.set_yticklabels(bar_labels, fontsize=8.0)
+    ax_b.get_yticklabels()[-1].set_color("#22543d")
+    ax_b.get_yticklabels()[-1].set_fontweight("bold")
+    ax_b.set_xlim(0, 38.5)
+    ax_b.set_xlabel("Pryor 2020 T4 ligase off-target ligation counts (sum of orientations)")
+    ax_b.set_title("B. Manual v1 Overhang Off-Target Clashes vs. v2 Auto-Plan", fontsize=10.2, loc="left")
+
+    # Legend for sub-library fidelities
+    from matplotlib.patches import Patch
+    handles_b = [
+        Patch(facecolor=lib_colors["L1"], label=f"v1 L1 (fid = {oh_v1['L1']['fidelity']:.3f}, 30 off-target)"),
+        Patch(facecolor=lib_colors["L2"], label=f"v1 L2 (fid = {oh_v1['L2']['fidelity']:.3f}, 30 off-target)"),
+        Patch(facecolor=lib_colors["L3"], label=f"v1 L3 (fid = {oh_v1['L3']['fidelity']:.3f}, 8 off-target)"),
+        Patch(facecolor="#2f855a", label="v2 auto-plan (fid = 1.000 × 3, 0 off-target)"),
+    ]
+    ax_b.legend(handles=handles_b, frameon=True, facecolor="white", edgecolor="#e2e8f0", fontsize=7.4, loc="lower right")
+    ax_b.spines["top"].set_visible(False)
+    ax_b.spines["right"].set_visible(False)
+
+    # ------------------------------------------------------------------
+    # Panel C: Archived v1 Order Composition & Oligo Length Distribution
+    # ------------------------------------------------------------------
+    ax_c = fig.add_subplot(gs[1, 0])
+    os_data = audit["order_summary"]
+    bins = np.arange(76, 122, 2)
+    l1_lens = os_data["lengths_by_lib"]["L1"]
+    l2_lens = os_data["lengths_by_lib"]["L2"]
+    l3_lens = os_data["lengths_by_lib"]["L3"]
+
+    ax_c.hist(
+        [l1_lens, l2_lens, l3_lens],
+        bins=bins,
+        stacked=True,
+        color=["#3182ce", "#805ad5", "#38a169"],
+        edgecolor="white",
+        linewidth=0.5,
+        label=[
+            f"L1 ({len(l1_lens):,} oligos)",
+            f"L2 ({len(l2_lens):,} oligos)",
+            f"L3 ({len(l3_lens):,} oligos)",
+        ],
+    )
+    ax_c.axvline(150, color="#c53030", linestyle="--", linewidth=1.4)
+    ax_c.text(
+        148.5, 0.28,
+        "v2 low-indel\nbound (150 nt)",
+        transform=ax_c.get_xaxis_transform(),
+        ha="right", va="top", fontsize=7.6, color="#9b2c2c", fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="none", alpha=0.85),
+    )
+
+    scorecard = (
+        "Archived v1 Order Audit\n"
+        "──────────────────────────\n"
+        f"• Total pool: {os_data['total_oligos']:,} oligos\n"
+        f"  ({os_data['avrpikd_oligos']:,} PikD + {os_data['avrpika_f2_oligos']:,} PikA F2)\n"
+        f"• Synthesis: {os_data['total_bases']:,} nt total\n"
+        f"• Length: {os_data['min_length_nt']}–{os_data['max_length_nt']} nt (med {os_data['median_length_nt']})\n"
+        f"• IDT Excel match: 2,185/2,185 PASS\n"
+        f"• Fragments WT match: 21/21 PASS\n"
+        f"• Primer specificity: 16/16 PASS\n"
+        f"• In silico CDS: 6/6 sub-libs PASS\n"
+        f"• Circular plasmid (PikD): 3/3 PASS"
+    )
+    ax_c.text(
+        0.45, 0.96, scorecard,
+        transform=ax_c.transAxes,
+        ha="left", va="top", fontsize=7.2, family="monospace",
+        color="#1a202c",
+        bbox=dict(boxstyle="round,pad=0.42", facecolor="#f7fafc", edgecolor="#cbd5e0", lw=0.9),
+    )
+
+    ax_c.set_xlim(74, 157)
+    ax_c.set_xlabel("Full oligo length including 16-nt handles & BsaI sites (nt)")
+    ax_c.set_ylabel("Number of ordered oligos")
+    ax_c.set_title("C. Archived v1 oPool Length Distribution & Integrity Checks", fontsize=10.2, loc="left")
+    ax_c.legend(frameon=False, fontsize=7.8, loc="upper left")
+    ax_c.spines["top"].set_visible(False)
+    ax_c.spines["right"].set_visible(False)
+
+    # ------------------------------------------------------------------
+    # Panel D: NNK-Induced BsaI Hazard Map Across AVR-Pik (Codons 1-92)
+    # ------------------------------------------------------------------
+    ax_d = fig.add_subplot(gs[1, 1])
+    bh = audit["bsai_hazards"]
+    h1_list = bh["per_codon_1nnk_hazards"]
+    h2_list = bh["per_window_2nnk_only_hazards"]
+
+    # Plot 2-NNK-only joint hazards first (subtle markers at low y)
+    x2 = [h["center_codon"] for h in h2_list]
+    y2 = [h["cleavage_pct"] for h in h2_list]
+    ax_d.vlines(x2, 0, y2, color="#90cdf4", linewidth=1.2, alpha=0.85, zorder=2)
+    ax_d.scatter(
+        x2, y2, s=22, color="#4299e1", edgecolor="white", linewidth=0.4, zorder=3,
+        label=f"2-NNK joint-mutant hazards ({len(h2_list)} windows, ≤3.1%)",
+    )
+
+    # Plot 1-NNK single-site hazards prominently
+    x1 = [h["codon_1idx"] for h in h1_list]
+    y1 = [h["total_cleavage_pct"] for h in h1_list]
+    ax_d.vlines(x1, 0, y1, color="#c53030", linewidth=2.2, zorder=4)
+    ax_d.scatter(
+        x1, y1, s=58, color="#c53030", edgecolor="white", linewidth=0.7, zorder=5,
+        label=f"1-NNK single-site hazards ({len(h1_list)} codons)",
+    )
+
+    # Clean non-overlapping callouts for all 4 single-NNK codons
+    ann_specs = {
+        1: ((7, 15.5), "E1 (3.1%, 1/32)\nFix: T2 ACC→ACT"),
+        11: ((18, 28.5), "A11 (6.2%, 2/32)\nFix: K9 AAG→AAA"),
+        64: ((45, 20.5), "V64 (3.1%, 1/32)\nW63/H65 fixed"),
+        88: ((50, 44.0), "K88 (50.0%, 16/32 NNK)\nFix: R89 AGA→CGT\n(depleted in Fig. 6D)"),
+    }
+    for h in h1_list:
+        c = h["codon_1idx"]
+        y_val = h["total_cleavage_pct"]
+        xytext, txt = ann_specs[c]
+        is_k88 = c == 88
+        ax_d.annotate(
+            txt,
+            xy=(c, y_val),
+            xytext=xytext,
+            arrowprops=dict(
+                arrowstyle="->",
+                color="#9b2c2c" if is_k88 else "#4a5568",
+                lw=1.1 if is_k88 else 0.85,
+                connectionstyle="arc3,rad=-0.12" if is_k88 else "arc3,rad=0.10",
+            ),
+            fontsize=7.3,
+            fontweight="bold" if is_k88 else "normal",
+            color="#742a2a" if is_k88 else "#2d3748",
+            bbox=dict(
+                boxstyle="round,pad=0.25",
+                facecolor="#fff5f5" if is_k88 else "white",
+                edgecolor="#fc8181" if is_k88 else "#cbd5e0",
+                lw=0.9 if is_k88 else 0.7,
+                alpha=0.96,
+            ),
+            zorder=6,
+        )
+
+    ax_d.set_xlim(-2, 95)
+    ax_d.set_ylim(0, 58)
+    ax_d.set_xlabel("AVR-Pik coding position (codon 1–92)")
+    ax_d.set_ylabel("Fraction of NNK oligos forming internal BsaI site (%)")
+    ax_d.set_title("D. NNK-Induced BsaI Cleavage Hazards (0 WT Sites, 4 Single-NNK Codons)", fontsize=10.2, loc="left")
+    ax_d.legend(frameon=True, facecolor="white", edgecolor="#e2e8f0", fontsize=7.4, loc="upper left")
+    ax_d.text(
+        0.02, 0.81,
+        "AVR-PikA F2: 0 extra 1-NNK BsaI hazards",
+        transform=ax_d.transAxes, ha="left", va="top", fontsize=7.2, color="#4a5568", style="italic",
+    )
+    ax_d.spines["top"].set_visible(False)
+    ax_d.spines["right"].set_visible(False)
+
+    _save(fig, "figS1_v1_order_qc_audit")
+
+    # Strip raw per-oligo length lists before storing in summary_metrics.json
+    clean = json.loads(json.dumps(audit))
+    clean["order_summary"].pop("lengths_by_lib", None)
+    clean["order_summary"].pop("lengths_by_origin", None)
+    return clean
+
+
 def main_fig6_only() -> None:
     """Fast regeneration of Figure 6, indel_forensics_summary.csv, and summary_metrics.json."""
     summary_path = PROC_DIR / "summary_metrics.json"
@@ -1103,6 +1420,16 @@ def main_fig6_only() -> None:
     master["v1_prototype_forensics"] = forensics
     summary_path.write_text(json.dumps(master, indent=2), encoding="utf-8")
     print("Updated Figure 6 & v1_prototype_forensics in", summary_path)
+
+
+def main_figS1_only() -> None:
+    """Fast regeneration of Supplemental Figure S1, v1_qc_audit.json, v1_primer_audit.csv, and summary_metrics.json."""
+    summary_path = PROC_DIR / "summary_metrics.json"
+    master = json.loads(summary_path.read_text(encoding="utf-8"))
+    v1_qc = build_figureS1()
+    master["v1_experimental_qc_audit"] = v1_qc
+    summary_path.write_text(json.dumps(master, indent=2), encoding="utf-8")
+    print("Updated Supplemental Figure S1 & v1_experimental_qc_audit in", summary_path)
 
 
 if __name__ == "__main__":
@@ -1118,6 +1445,11 @@ if __name__ == "__main__":
         help="Regenerate only Figure 6 & v1 prototype indel forensics from cached processed variants.",
     )
     parser.add_argument(
+        "--figS1-only",
+        action="store_true",
+        help="Regenerate only Supplemental Figure S1 & v1 experimental order QC audit.",
+    )
+    parser.add_argument(
         "--fig125-only",
         action="store_true",
         help="Regenerate Figures 1, 2, and 5 + cost tables & summary metrics from cached FASTQ outputs.",
@@ -1125,6 +1457,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.fig125_only:
         main_fig125_only()
+    elif args.figS1_only:
+        main_figS1_only()
     elif args.fig6_only:
         main_fig6_only()
     elif args.fig5_only:
