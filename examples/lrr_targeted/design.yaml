@@ -1,0 +1,50 @@
+# Example: Targeted mutagenesis of solvent-exposed LRR surface residues (xxLxLxx)
+# Because mutable positions are clustered in three repeats separated by conserved
+# scaffold segments, the planner places Golden Gate overhangs inside conserved
+# scaffold regions and achieves full single + pairwise coverage in 1 sub-library.
+name: lrr_targeted_nnk
+sequence: >-
+  CTGGAAGAGTTGAACTTGGCTGGTAACAAATTGGAAAAGATCCCAGATGCTATCGGTAAATTGACTTCCTTGGAA
+  TATTTGGACTTGTCCTCCAACAAGTTGGAAAAGATCCCAGATGCTATCGGTAAATTGACTTCTTTGCAATGGTTG
+  GACTTGTCTCACAACAAGTTGGAATACATCCCAGATGCTATCGGTAAATTGACTTCTTTGAAGAGATTGGACTTG
+  TCCCATAACAAGTTGGAA
+enzyme: BsaI
+vector_5p_oh: AATG
+vector_3p_oh: GCTT
+spacer: A
+# 1-indexed codons corresponding to solvent-exposed variable positions across 3 repeats
+mutable_sites:
+  - 2
+  - 3
+  - 5
+  - 7
+  - 8
+  - 26
+  - 27
+  - 29
+  - 31
+  - 32
+  - 50
+  - 51
+  - 53
+  - 55
+  - 56
+  - 74
+  - 75
+  - 77
+  - 79
+  - 80
+degenerate_codon: NNK
+max_mutations_per_fragment: 2
+fragment_length_nt: 60
+stagger: auto
+primers:
+  prefix: LRR_NNK_
+  length: 20
+  target_tm: 60.0
+  tm_source: local
+  polymerase: q5
+  conc_nm: 500
+  tm_offset: 0.0
+  seed: 42
+pricing: idt_uc

@@ -1,0 +1,10 @@
+section,item,label,reads,pct_all_reads,pct_indels,detail
+indel_breakdown,small_1_to_3bp,"Small indels (1-3 bp, oligo/PCR)",2773,7.16,35.1,
+indel_breakdown,medium_del_4_to_30bp,Medium deletions (-4 to -30 nt),1979,5.11,25.0,
+indel_breakdown,large_del_ge_31bp,Large deletions (<= -31 nt),3048,7.87,38.5,
+indel_breakdown,insertions_ge_4bp,Insertions (>= +4 nt),111,0.29,1.4,
+major_misligation_species,delta_-111nt,L1 F2 (CAGA) x L2 F5 (CTGA),1221,3.15,15.4,Pryor2020=8; L1M0_R internal mispriming at nt 221-231 + CAGA/CTGA mismatch ligation
+major_misligation_species,delta_-182nt,L1 F1 (GAGA) -> L1 F6 (GATT),310,0.8,3.9,Pryor2020=0; Intra-L1 fragment skip (F2-F5 skipped)
+major_misligation_species,delta_-171nt,Vec5 (AATG) -> L3 F5 (ATGA),150,0.39,1.9,Pryor2020=0; Shifted ATG microhomology skip (L3 F1-F4 skipped)
+major_misligation_species,delta_-208nt,Vec5 (AATG) -> L2 F5 (nt 208),98,0.25,1.2,Pryor2020=0; Vector-to-L2 F5 skip (F1-F4 skipped)
+major_misligation_species,delta_-48nt,L1 F5 (GATT) -> Vec3 (GCTT),80,0.21,1.0,Pryor2020=9; Top Pryor 2020 predicted off-target clash in manual L1 (F6 skipped)

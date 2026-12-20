@@ -1,79 +1,85 @@
-# nnk-mutagenesis-oligo-generator
-Customizable script to generate list of NNK oligos for site saturation mutagenesis.
+# nnk-mutagenesis-oligo-generator (`nnk-oligo`)
 
-## Introduction
-The method for generating oligos follows some of the basic principles described in [Frei et al., 2025](https://www.nature.com/articles/s41551-025-01353-4) but with some optimizations.
+Open-source toolkit for designing, verifying, simulating, and analyzing **single-pool multiplexed NNK Golden Gate combinatorial mutagenesis libraries**.
 
-The basic principle is as follows:
-1. Split the sequence of interest into fragments (default ~48 nt).
-2. For each fragment, generate oligos where one of each unique codon is replaced with an NNK degenerate codon and where each unique pair of codons is replaced.
-3. Reserve 4-nt regions of homology, optimized as overhangs for Golden Gate (GG) assembly.
-4. Repeat 1-3 more times with the fragmentation sites offset such that formerly constant 4-nt sites for GG are now mutated.
+Implements and extends **single-pool combinatorial NNK Golden Gate mutagenesis** (building on the tiled NNK Golden Gate framework introduced by [Frei et al., *Nat. Biomed. Eng.*, 2025](https://www.nature.com/articles/s41551-025-01353-4)):
 
-This library of oligos, when mixed with wild-type fragments at varied ratios, enables the generation of highly tunable and unbiased mutant libraries.
+* **Single-pool 2D primer-matrix multiplexing:** Forward handles encode fragment identity ($F$ primers) and reverse handles encode `(sub-library, mutation tier)` ($L \times M$ primers), allowing all $F \times L \times M$ sub-pools to be ordered inside **one IDT oPool**.
+* **Automated overhang & stagger planning:** Uses bundled experimental T4 DNA ligase 4-nt overhang fidelity matrices ([Pryor et al., *PLOS ONE*, 2020](https://doi.org/10.1371/journal.pone.0238592)) to design **3 staggered sub-libraries** for full-gene scans (preserving 100% single and pairwise co-mutability) — or **1 sub-library with conserved-region junctions** for targeted variable-site scans (e.g., LRR surface residues or antibody CDRs).
+* **Pre-order verification & edit-distance simulation:** Checks full pairwise primer orthogonality, scans for wild-type and **NNK-induced internal Type IIS cut sites** (suggesting synonymous fixes), performs in silico Golden Gate assembly into your GenBank acceptor vector, and simulates edit-distance distributions and amino acid completeness before ordering.
+* **Integrated Amplicon-EZ QC:** Pure-Python Q-score-weighted paired-end merging, multi-allele reference assignment, and unified diagnostic plots matching simulation outputs 1-to-1.
 
-## Pipeline
-### Setup
-To generate the oligos, we need to decide the following first:
-- WT sequence
-    - This is your baseline sequence designed for your expression system. 
-- Number of fragments / fragment length
-    - Frei et al. used 11-12 fragments of 48 nt for their 201 amino acid spike protein RBD. 
-    - More fragments at a given ratio in assembly = more mutations per assembled sequence
-    - More fragments = more regions with reduced diversity observed at GG junctions
-    - Fewer, larger fragments = more oligos to be purchased, may run into synthesis constraints
-- Number of sub-libraries
-    - Frei et al. used 4 sub-libraries without much discussion why. In theory, you can achieve full coverage with 3 sub-libraries. At 2 sub-libraries, you lose double mutants where desired mutant codons fall within the homology for sub-library 1 and sub-library 2. 1 library creates complete dead zones at the homology sites. Choose what's best for your question and budget.
-- Candidate 4-nt homology site with optimal fidelity
-    - Not all 4-nt GG overhangs are created equal. As you decide how to split up your protein, use [NEB's Ligase Fidelity Viewer](https://ligasefidelity.neb.com/viewset/run.cgi) to optimize for Golden Gate assembly efficiency. Note that you'll be assembling the sub-libraries separately, so it's only necessary to have high fidelity within sub-libraries.
+---
 
-Once these have been decided, you should go into a DNA viewer software and plan out the fragments for each of your sub-libraries. Frei et al. experienced reduced mutation coverage at the GG homology sites, so avoid placing these at critical residues if possible.
+## Installation
 
-When mapped, assemble your fragments into a spreadsheet with the following columns: 
-- library
-    - Numerical identifier for sub-library
-- fragment
-    - Numerical identifier for fragment
-- mut_seq
-    - The sequence to be mutated. Excludes 4-nt GG homology
-- 5'-oh
-    - 5' GG overhang. Overhang for fragment 1 is determined by your acceptor vector.
-- 3'-oh
-    - 3' GG overhang. Overhang for last fragment is determined by your acceptor vector.
+Recommended (`uv`, locked & ~5 s install):
 
-### Mutant library generation
-1. Inputs:
-    - Pandas Dataframe initialized from fragment spreadsheet.
-2. For each fragment:
-    1. Store wild-type oligo (these are included in the oligo pool order)
-    2. Map the fragment to the reference sequence. Record its start position.
-    3. For each position in the fragment:
-        1. Calculate position in reference sequence (start position + current position).
-        2. Determine if in frame (position in ref % 3 == 0). If yes, store as a mutable index.
-    4. For each mutable index:
-        1. Replace seq[index:index+3] with NNK. Store oligo.
-        2. For each mutable index thereafter:
-            1. Replace seq[index:index+3] with NNK. Store oligo.
+```bash
+uv sync --extra dev --extra paper
+```
 
-### Generate amplification handles
-Frei et al. used oligos that only identified the different fragments, implying that they ordered different pools for each sublibrary and for each mutant number (since they mixed WT, single mutants and double mutants at different ratios). That gets quite expensive.
+Or standard `pip` inside any `.venv` or `conda` environment:
 
-However, by using the amplification handles as unique identifiers, we can have all the oligos synthesized in one pool, using PCR to separate out different libraries, mutants, and fragments.
+```bash
+pip install -e .
+# With notebooks, pytest, and paper figure dependencies:
+pip install -e ".[dev,paper]"
+```
 
-To be able to uniquely amplify by fragment, sub-library, and number of mutations, we can create a primer matrix, where the forward primer identifies the fragment and the reverse primer identifies the sub-library and number of mutations. In the case of the AVR-Pik NNK library, I achieve 63 possible products (frag. 1-7, sub-lib. 1-3, 0-2 mut.) with 15 primers.
+---
 
-To generate the handles, I do the following:
-1. Establish handle parameters: length, Tm, Polymerase (I use Q5) type.
-2. Generate a random handle candidate with an initial guess at GC content.
-3. Check for orthogonality, rejecting if there's a shared 8-mer or >75% sequence identity.
-4. Use NEB Tm Calculator API to retrieve Tm of candidate handle for polymerase of interest.
-5. Determine whether Tm is above or below target. If above, decrease GC. If above, increase GC. If correct, store.
+## Quickstart (CLI & AI Agents)
 
-This returns a primers dataframe with a primer name, sequence, tm, handle sequence (reverse complement for reverse primers), and metadata on what it identifies (frag. and origin or lib. and n mut.). 
+Every library is driven by a single declarative `design.yaml` (see [`examples/avr_pik/design.yaml`](examples/avr_pik/design.yaml) and [`examples/lrr_targeted/design.yaml`](examples/lrr_targeted/design.yaml)):
 
-### Assemble final oligos
-We now have all the pieces to create the full oligos for ordering. After mapping the handles to their corresponding oligos, I assemble the full oligo as:
+```bash
+# 1. Auto-plan fragments & high-fidelity Golden Gate overhangs
+nnk-oligo plan examples/avr_pik/design.yaml -o outputs/avr_pik/fragments.csv
 
-5'handle - BsaI - spacer - 5'OH - mut seq - [if last frag, STOP] - 3'OH - spacer - BsaI - 3'handle
+# 2. Generate mutant oligos, 2D primer matrix, IDT order Excel, and cost breakdown
+nnk-oligo build examples/avr_pik/design.yaml -o outputs/avr_pik
 
-IDT expects these in an excel sheet with columns "Pool name" and "Sequence", so this is the final output.
+# 3. Verify orthogonality, Type IIS hazards, and in silico Golden Gate assembly into acceptor vector
+nnk-oligo verify outputs/avr_pik -c examples/avr_pik/design.yaml
+
+# 4. Simulate assembly & sequencing at desired WT:1-mut:2-mut molar mixing ratios
+nnk-oligo simulate outputs/avr_pik -c examples/avr_pik/design.yaml --ratios 60:20:20 -o outputs/avr_pik/sim
+
+# 5. Analyze empirical Amplicon-EZ paired-end FASTQ reads
+nnk-oligo qc \
+  --r1 paper/data/raw/AVR-Pik-NNK-L1-3-full_R1.fastq.gz \
+  --r2 paper/data/raw/AVR-Pik-NNK-L1-3-full_R2.fastq.gz \
+  --ref paper/references/avr-pikd.fasta paper/references/avr-pika_l1_l3.fasta paper/references/avr-pika_l2.fasta \
+  --flank5 GAATTAATG --flank3 GCTTAATCGA \
+  --name AVR-Pik_NNK -o outputs/qc_avrpik
+```
+
+All CLI subcommands support `--json` for structured machine-readable output. See [`AGENTS.md`](AGENTS.md) if you are running `nnk-oligo` with an AI coding agent, and [`PROTOCOL.md`](PROTOCOL.md) for the companion bench protocol.
+
+---
+
+## Interactive Notebook Workflow
+
+Three focused Jupyter notebooks wrap the exact same Python API:
+
+1. [`notebooks/01_design_and_order.ipynb`](notebooks/01_design_and_order.ipynb) — Plan fragments (full-gene 3× stagger or targeted LRR conserved-junction 1× mode), generate the 2D primer matrix, summarize single-pool IDT synthesis costs, and export `idt_oligo_order.xlsx` + `primers.csv`.
+2. [`notebooks/02_validate_and_simulate.ipynb`](notebooks/02_validate_and_simulate.ipynb) — Run step-by-step in silico Golden Gate digestion/ligation verification, audit NNK-induced Type IIS hazards, and simulate assembly/sequencing heatmaps, positional coverage, edit-distance histograms, and early-stop fractions across mixing ratios.
+3. [`notebooks/03_sequencing_qc.ipynb`](notebooks/03_sequencing_qc.ipynb) — Walk through Amplicon-EZ paired-end analysis on the example libraries with direct *Simulated vs. Observed* comparison.
+
+---
+
+## Repository Layout
+
+```text
+├── pyproject.toml           # Packages ONLY src/nnk_oligo/ (lean install)
+├── AGENTS.md                # Guide for AI coding agents using `nnk-oligo`
+├── PROTOCOL.md              # Wet-lab bench protocol
+├── src/nnk_oligo/           # Core reusable library & CLI (zero study hardcoding)
+├── notebooks/               # User-facing 3-notebook workflow
+├── examples/                # Ready-to-run configs (avr_pik & lrr_targeted)
+├── tests/                   # Automated pytest suite
+└── paper/                   # Self-contained preprint data, benchmarks & figure scripts
+```
+
+To reproduce the preprint analyses (AVR-PikA/D NNK vs. Pikh-1 oxo-epPCR vs. simulated GeneMorph II, formal information-density math, and the technoeconomic break-even phase diagram), see [`paper/README.md`](paper/README.md).

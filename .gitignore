@@ -1,2 +1,18 @@
-*.csv
-*.xlsx
+# Python & environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Generated local runs
+outputs/
+*.tmp
+.DS_Store
