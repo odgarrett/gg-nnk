@@ -25,14 +25,14 @@ All benchmarks represent realistic campaign-level downstream costs faced by gene
 
 ## Detailed Source Notes & Verbatim Basis
 
-### 1. Drop-Based Microfluidics (FADS) vs. Robotic Microtiter Plate Screening
+### Drop-Based Microfluidics (FADS) vs. Robotic Microtiter Plate Screening
 * **Citation:** Agresti, J. J., Antipov, E., Abate, A. R., Ahn, K., Rowat, A. C., Baret, J.-C., Marquez, M., Klibanov, A. M., Griffiths, A. D., & Weitz, D. A. (2010). Ultrahigh-throughput screening in drop-based microfluidics for directed evolution. *Proceedings of the National Academy of Sciences of the United States of America*, 107(9), 4004–4009.
 * **DOI:** `10.1073/pnas.0910781107` | **PMCID:** `PMC2840095` | **PMID:** `20142500`
 * **Verbatim cost basis (Table 1, $5 \times 10^7$ HRP enzyme reactions):**
   * **Robotic 100 µL plate screen:** 260,000 plates (\$520,000), pipette tips (\$10,000,000), amortized instruments (\$280,000), fluorogenic substrate (\$4,750,000) → **\$15.81 million total** (**\$0.316 per reaction**, or **\$3,162 per $10^4$ reactions**, excluding downstream genotyping/sequencing).
   * **Microfluidic 6 pL drops:** 2 PDMS devices (\$1.00), tips (\$0.30), amortized instruments (\$1.70), substrate (\$0.25) → **\$2.50** in Table 1 total (main text states *"under \$4"*), excluding downstream sequencing of sorted pools/hits. Adding standard pooled Illumina/Nanopore amplicon sequencing (\$100–\$500) yields a complete quantitative FADS + NGS campaign cost of **\$200–\$800**.
 
-### 2. Pooled Y2H + NGS Deep Mutational Scanning (This Study)
+### Pooled Y2H + NGS Deep Mutational Scanning (This Study)
 * **Source:** Empirical downstream costs from our AVR-PikA/D NNK library Y2H + NGS campaign (excluding troubleshooting and upfront library synthesis).
 * **Line-item breakdown (26,000 high-quality variant measurements across 12 × 200 mL selection cultures):**
   * 2.4 L yeast synthetic dropout selective media (12 × 200 mL): ~\$75
@@ -41,20 +41,20 @@ All benchmarks represent realistic campaign-level downstream costs faced by gene
   * Illumina NGS sequencing: \$2,100
   * **Total downstream spend:** **~\$2,610** (~\$0.10 per high-quality variant).
 
-### 3. Cell-Free cDNA Display Proteolysis + NGS (Mega-Scale Folding Stability)
+### Cell-Free cDNA Display Proteolysis + NGS (Mega-Scale Folding Stability)
 * **Citation:** Tsuboyama, K., Dauparas, J., Chen, J., Laine, E., Mohseni Behbahani, Y., Weinstein, J. J., Mangan, N. M., Ovchinnikov, S., & Rocklin, G. J. (2023). Mega-scale experimental analysis of protein folding stability in biology and design. *Nature*, 620(7973), 434–444.
 * **DOI:** `10.1038/s41586-023-06328-6` | **PMCID:** `PMC10412457`
 * **Verbatim cost basis:** *"Assaying one library (up to 900,000 sequences in our experiments) requires one week and reagents costing about US\$2,000, excluding the cost of DNA synthesis and sequencing."*
 * **Campaign total:** Including Illumina deep sequencing across trypsin/chymotrypsin protease titration conditions (~\$1,500–\$3,000), a full quantitative campaign costs **~\$3,500–\$5,000**.
 
-### 3b. Yeast Surface Display (YSD) + Multi-Bin FACS + NGS (Tite-Seq / Binding & Expression DMS)
+### Yeast Surface Display (YSD) + Multi-Bin FACS + NGS (Tite-Seq / Binding & Expression DMS)
 * **Citation A:** Starr, T. N., Greaney, A. J., Hilton, S. K., Ellis, D., Crawford, K. H. D., Dingens, A. S., Navarro, M. J., Bowen, J. E., Tortorici, M. A., Walls, A. C., King, N. P., Veesler, D., & Bloom, J. D. (2020). Deep mutational scanning of SARS-CoV-2 receptor binding domain reveals constraints on folding and ACE2 binding. *Cell*, 182(5), 1295–1310.
   * **DOI:** `10.1016/j.cell.2020.08.012` | **PMCID:** `PMC7418704`
 * **Citation B:** Adams, R. M., Mora, T., Walczak, A. M., & Kinney, J. B. (2016). Measuring the sequence-affinity landscape of antibodies with massively parallel titration curves. *eLife*, 5, e23156.
   * **DOI:** `10.7554/eLife.23156` | **PMCID:** `PMC5268739`
 * **Cost basis:** Academic in-house quantitative YSD-DMS (e.g., 201 aa SARS-CoV-2 RBD or ~240 aa scFv) combines fluorescent antigen/epitope staining (~\$400–\$1,000), 4–16 hr of multi-bin FACS sorting across expression/titration concentrations (~\$540–\$2,160 at typical \$135/hr academic FACS core rates; cf. Olivas et al. 2026), multi-bin yeast plasmid recovery & barcoded PCR (~\$300–\$600), and Illumina NGS across 8–64 sorted bins (~\$1,500–\$4,000), totaling **~\$2,500–\$8,000** (anchor **\$4,800**; commercial CRO YSD + FACS + NGS pilot campaigns land in the low five figures USD).
 
-### 4. Arrayed Clonal Isolation & Multiplexed Long-Read Parsing (uSort-M)
+### Arrayed Clonal Isolation & Multiplexed Long-Read Parsing (uSort-M)
 * **Citation:** Olivas, M. B., Almhjell, P. J., Petersen, L. K., Shanahan, J. D., & Fordyce, P. M. (2026). uSort-M: Scalable isolation of user-defined sequences from diverse pooled libraries. *ACS Synthetic Biology* (accepted Nov 2026; bioRxiv preprint Jan 2026).
 * **DOI:** `10.1021/acssynbio.6c00404` | **Preprint DOI:** `10.64898/2026.01.12.699065` | **PMCID:** `PMC12871159` | **PMID:** `41648374`
 * **Verbatim cost basis (Methods — Cost analysis & Monte Carlo resampling):**
@@ -63,7 +63,7 @@ All benchmarks represent realistic campaign-level downstream costs faced by gene
   * Commercial Nanopore sequencing (Plasmidsaurus custom pricing): **\$500 for 1 Gb**, +\$50 per additional Gb at 100× target depth.
   * **1,000-member library at 95% coverage** (realistic 2-fold skew, 30% off-target variation): **\$6,600** single-pass (8,569 sorted wells) or **\$6,000** with 2-fold iterative resampling (4,743 sorted wells)—*before* running the downstream biochemical/kinetic assay. Idealized minimum floor: \$2.58/variant.
 
-### 5. Low-Cost Barcoded Sequencing of Arrayed 96-Well Libraries (evSeq & LevSeq)
+### Low-Cost Barcoded Sequencing of Arrayed 96-Well Libraries (evSeq & LevSeq)
 * **Citation A:** Wittmann, B. J., Johnston, K. E., Almhjell, P. J., & Arnold, F. H. (2022). evSeq: Cost-effective amplicon sequencing of every variant in a protein library. *ACS Synthetic Biology*, 11(3), 1313–1324.
   * **DOI:** `10.1021/acssynbio.1c00592` | **PMID:** `35172576`
   * **Cost basis:** One-time outer barcode primer set (~96×96 dual-indexed primers) *"in the range of a thousand dollars"*; per-campaign commercial multiplexed NGS for nearly 1,000 arrayed variants is *"typically ~\$100 from commercial sequencing providers"* ("cents per variant" sequencing overhead on top of plate expression/assay consumables).
@@ -71,7 +71,7 @@ All benchmarks represent realistic campaign-level downstream costs faced by gene
   * **DOI:** `10.1021/acssynbio.4c00625`
   * **Cost basis:** Extends evSeq dual-barcoding to full-length Nanopore sequencing of arrayed 96-well directed evolution plates at low per-variant sequencing cost, emphasizing that library bias in epPCR/random libraries wastes downstream screening resources.
 
-### 6. Arrayed Multiwell Mammalian Cell Screening & Commercial 96-Well ELISA
+### Arrayed Multiwell Mammalian Cell Screening & Commercial 96-Well ELISA
 * **Citation A:** Lee, J., Campillo, B., Hamidian, S., Liu, Z., Shorey, M., & St-Pierre, F. (2023). Automating the high-throughput screening of protein-based optical indicators and actuators. *Biochemistry*, 62(2), 169–177.
   * **DOI:** `10.1021/acs.biochem.2c00357` | **PMCID:** `PMC9852035` | **PMID:** `36315460`
   * **Verbatim cost basis:** *"For example, the $10^5$ variants we routinely screen in a single round of SPOTlight would cost over \$100,000 with standard multiwell plate screens (given that DNA minipreps alone typically cost \$1–10 per variant)"* and Table 1 rates multiwell screening in mammalian cells as *"High"* operation cost per variant with throughput $10^2\text{–}10^3$ variants/day. For a $10^3\text{–}10^4$-variant arrayed mammalian plate campaign, consumables and sequencing span **\$10,000–\$50,000+**.
@@ -79,7 +79,7 @@ All benchmarks represent realistic campaign-level downstream costs faced by gene
   * **DOI:** `10.1016/j.aca.2022.339830` | **PMCID:** `PMC9006689` | **PMID:** `35525598`
   * **Verbatim cost basis:** Commercial 96-well ELISA kits cost **\$420 to \$1,100 per plate**, corresponding to **\$4.40–\$11.40 per sample** (i.e., **\$4,400–\$11,400 per 1,000 variants** for ELISA assay kits alone, excluding expression, purification, and sequencing; regenerable SPR chips reduce sensor-only readout cost to <\$0.60/sample once proteins are expressed/prepared).
 
-### 7. Individually Expressed & Purified Mammalian Proteins / CRO Antibody Panels
+### Individually Expressed & Purified Mammalian Proteins / CRO Antibody Panels
 * **Citation A:** Rasi, V., Abdul Hameed, O., Matthey, P., Bera, S., Grandgenett, D. P., Salentinig, S., Walch, M., & Hoft, D. F. (2022). Improved purification of human granzyme A/B and granulysin using a mammalian expression system. *Frontiers in Immunology*, 13, 830290.
   * **PMCID:** `PMC8921980` | **PMID:** `35300343`
   * **Cost basis (Table 2, USD as of 2022):** Consumables per HEK293T recombinant protein expression & IMAC purification prep = **\$545/prep** (\$450 transfection reagents + \$50 plasmid DNA + \$45 culture media, excluding FPLC amortization and labor).

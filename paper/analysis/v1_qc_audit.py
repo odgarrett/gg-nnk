@@ -12,7 +12,7 @@ Runs every `gg-nnk` v2 validation check (order consistency, length bounds,
 16 x 5 primer orthogonality & template-mispriming audit, amplification specificity,
 6/6 sub-library in silico Golden Gate CDS & plasmid assembly, Pryor 2020 overhang
 off-target clash profiling, mutant alignment, and NNK-induced BsaI hazard scanning)
-and exports tidy JSON/CSV tables for Supplemental Figure S1 and the manuscript.
+and exports tidy JSON/CSV tables for Supplemental Figure S2 and the manuscript.
 """
 
 from __future__ import annotations

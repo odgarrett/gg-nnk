@@ -1,5 +1,5 @@
 """
-Generate all 6 preprint figures and exact manuscript summary metrics in one command.
+Generate all 5 main figures, 2 supplemental figures, and manuscript summary metrics in one command.
 
 Usage:
     .venv/bin/python paper/analysis/build_figures.py
@@ -85,7 +85,7 @@ def _save(fig: plt.Figure, stem: str) -> None:
 
 def main() -> None:
     # ------------------------------------------------------------------
-    # 0. Load references & run empirical Amplicon-EZ QC on both datasets
+    # Load references & run empirical Amplicon-EZ QC on both datasets
     # ------------------------------------------------------------------
     avr_refs = load_reference_fastas(
         [
@@ -99,7 +99,7 @@ def main() -> None:
     pikh_refs = load_reference_fastas(PAPER_DIR / "references/pikh1.fasta")
     pikh_seq = next(iter(pikh_refs.values()))
 
-    print("1/6 Analyzing AVR-PikA/D NNK Amplicon-EZ dataset...")
+    print("Analyzing AVR-PikA/D NNK Amplicon-EZ dataset...")
     avr_qc, _ = analyze_amplicon_fastq(
         PAPER_DIR / "data/raw/AVR-Pik-NNK-L1-3-full_R1.fastq.gz",
         PAPER_DIR / "data/raw/AVR-Pik-NNK-L1-3-full_R2.fastq.gz",
@@ -115,7 +115,7 @@ def main() -> None:
     allele_breakdown = full_avr.groupby("ref_name")["count"].sum().to_dict()
     avr_qc.metrics["allele_read_counts"] = {k: int(v) for k, v in allele_breakdown.items()}
 
-    print("2/6 Analyzing Pikh-1 oxo-dNTP epPCR Amplicon-EZ dataset...")
+    print("Analyzing Pikh-1 oxo-dNTP epPCR Amplicon-EZ dataset...")
     pikh_qc, _ = analyze_amplicon_fastq(
         PAPER_DIR / "data/raw/Pikh1_oxo-epPCR_R1.fastq.gz",
         PAPER_DIR / "data/raw/Pikh1_oxo-epPCR_R2.fastq.gz",
@@ -141,9 +141,9 @@ def main() -> None:
     pikh_qc.variant_df.to_csv(PROC_DIR / "pikh1_oxo_eppcr_variants.csv.gz", index=False, compression="gzip")
 
     # ------------------------------------------------------------------
-    # 3/6 Build NNK simulations & GeneMorph II (Mutazyme II) simulations
+    # Build NNK simulations & GeneMorph II (Mutazyme II) simulations
     # ------------------------------------------------------------------
-    print("3/6 Running NNK titration and GeneMorph II simulations...")
+    print("Running NNK titration and GeneMorph II simulations...")
     mut_df = generate_mutant_fragments(avr_frags, pikd_seq, max_muts=2)
     primer_df = generate_primer_dataframe(mut_df, pikd_seq, name_prefix="AVR_", seed=42)
     oligo_df = assemble_oligos(mut_df, primer_df, enzyme="BsaI", spacer="A")
@@ -199,7 +199,7 @@ def main() -> None:
     # ------------------------------------------------------------------
     # FIGURE 1: Single-Pool NNK-GGA Build Cost Scaling & Component Breakdown
     # ------------------------------------------------------------------
-    print("4/6 Generating Figures 1-3...")
+    print("Generating Figures 1–3...")
     build_figure1()
 
     # ------------------------------------------------------------------
@@ -257,7 +257,7 @@ def main() -> None:
     # ------------------------------------------------------------------
     # FIGURE 4: Multi-Method Benchmark (AVR-Pik NNK vs Pikh-1 oxo-epPCR vs GeneMorph II)
     # ------------------------------------------------------------------
-    print("5/6 Generating Figure 4 (NNK vs oxo-epPCR vs GeneMorph II)...")
+    print("Generating Figure 4 (NNK vs oxo-epPCR vs GeneMorph II)...")
     fig = plt.figure(figsize=(14.5, 12.2), constrained_layout=True)
     gs = fig.add_gridspec(4, 2, height_ratios=[1.15, 1.15, 1.15, 1.1])
 
@@ -277,7 +277,7 @@ def main() -> None:
     # ------------------------------------------------------------------
     # FIGURE 5: Information Density & Cost-per-Unit-of-Information Phase Diagram
     # ------------------------------------------------------------------
-    print("6/7 Generating Figure 5 (Information Density & Cost-per-Unit-of-Information Phase Diagram)...")
+    print("Generating Figure 5 (Information Density & Cost-per-Unit-of-Information Phase Diagram)...")
     info_df = build_information_density_table(pikd_seq, empirical_oxo_spectrum=emp_oxo_spec)
     info_df.to_csv(PROC_DIR / "information_density_table.csv", index=False)
 
@@ -292,16 +292,16 @@ def main() -> None:
     )
 
     # ------------------------------------------------------------------
-    # FIGURE 6: Indel Forensics & Prototype-to-v2 Design Upgrades
+    # SUPPLEMENTAL FIGURE S1: Indel Forensics & Prototype-to-v2 Design Upgrades
     # ------------------------------------------------------------------
-    print("7/8 Generating Figure 6 (Empirical Indel Forensics & v1-to-v2 Upgrades)...")
-    forensics = build_figure6()
+    print("Generating Supplemental Figure S1 (Empirical Indel Forensics & v1-to-v2 Upgrades)...")
+    forensics = build_figureS1()
 
     # ------------------------------------------------------------------
-    # SUPPLEMENTAL FIGURE S1: Retrospective v2 QC Audit of Archived v1 Order
+    # SUPPLEMENTAL FIGURE S2: Retrospective v2 QC Audit of Archived v1 Order
     # ------------------------------------------------------------------
-    print("8/8 Generating Supplemental Figure S1 (v1 Experimental Order QC Audit)...")
-    v1_qc = build_figureS1()
+    print("Generating Supplemental Figure S2 (v1 Experimental Order QC Audit)...")
+    v1_qc = build_figureS2()
 
     # ------------------------------------------------------------------
     # Save master summary JSON for manuscript writing
@@ -720,8 +720,8 @@ def main_fig125_only() -> None:
     main_fig5_only()
 
 
-def build_figure6() -> dict:
-    """Build Figure 6 (Empirical Indel Forensics & Prototype-to-v2 Design Upgrades) and export summary CSV."""
+def build_figureS1() -> dict:
+    """Build Supplemental Figure S1 (Empirical Indel Forensics & Prototype-to-v2 Design Upgrades) and export summary CSV."""
     forensics = run_v1_prototype_forensics(
         avrpik_variants_csv=PROC_DIR / "avrpik_nnk_variants.csv.gz",
         pikh_variants_csv=PROC_DIR / "pikh1_oxo_eppcr_variants.csv.gz",
@@ -1096,15 +1096,15 @@ def build_figure6() -> dict:
     ax_d2.spines["top"].set_visible(False)
     ax_d2.spines["right"].set_visible(False)
 
-    _save(fig, "fig6_indel_forensics_v1_to_v2")
+    _save(fig, "figS1_indel_forensics_v1_to_v2")
 
     # Strip numpy arrays before returning JSON-serializable summary
     clean = {k: v for k, v in forensics.items() if k != "_arrays"}
     return clean
 
 
-def build_figureS1() -> dict:
-    """Build Supplemental Figure S1 (Retrospective gg-nnk v2 QC Audit of Archived v1 Experimental Order)."""
+def build_figureS2() -> dict:
+    """Build Supplemental Figure S2 (Retrospective gg-nnk v2 QC Audit of Archived v1 Experimental Order)."""
     audit = run_v1_experimental_qc_audit(
         v1_dir=PAPER_DIR / "references/v1_experimental",
         ref_dir=PAPER_DIR / "references",
@@ -1359,7 +1359,7 @@ def build_figureS1() -> dict:
         1: ((7, 15.5), "E1 (3.1%, 1/32)\nFix: T2 ACC→ACT"),
         11: ((18, 28.5), "A11 (6.2%, 2/32)\nFix: K9 AAG→AAA"),
         64: ((45, 20.5), "V64 (3.1%, 1/32)\nW63/H65 fixed"),
-        88: ((50, 44.0), "K88 (50.0%, 16/32 NNK)\nFix: R89 AGA→CGT\n(depleted in Fig. 6D)"),
+        88: ((50, 44.0), "K88 (50.0%, 16/32 NNK)\nFix: R89 AGA→CGT\n(depleted in Fig. S1D)"),
     }
     for h in h1_list:
         c = h["codon_1idx"]
@@ -1403,7 +1403,7 @@ def build_figureS1() -> dict:
     ax_d.spines["top"].set_visible(False)
     ax_d.spines["right"].set_visible(False)
 
-    _save(fig, "figS1_v1_order_qc_audit")
+    _save(fig, "figS2_v1_order_qc_audit")
 
     # Strip raw per-oligo length lists before storing in summary_metrics.json
     clean = json.loads(json.dumps(audit))
@@ -1412,24 +1412,24 @@ def build_figureS1() -> dict:
     return clean
 
 
-def main_fig6_only() -> None:
-    """Fast regeneration of Figure 6, indel_forensics_summary.csv, and summary_metrics.json."""
+def main_figS1_only() -> None:
+    """Fast regeneration of Supplemental Figure S1 (indel forensics), indel_forensics_summary.csv, and summary_metrics.json."""
     summary_path = PROC_DIR / "summary_metrics.json"
     master = json.loads(summary_path.read_text(encoding="utf-8"))
-    forensics = build_figure6()
+    forensics = build_figureS1()
     master["v1_prototype_forensics"] = forensics
     summary_path.write_text(json.dumps(master, indent=2), encoding="utf-8")
-    print("Updated Figure 6 & v1_prototype_forensics in", summary_path)
+    print("Updated Supplemental Figure S1 & v1_prototype_forensics in", summary_path)
 
 
-def main_figS1_only() -> None:
-    """Fast regeneration of Supplemental Figure S1, v1_qc_audit.json, v1_primer_audit.csv, and summary_metrics.json."""
+def main_figS2_only() -> None:
+    """Fast regeneration of Supplemental Figure S2 (v1 order audit), v1_qc_audit.json, v1_primer_audit.csv, and summary_metrics.json."""
     summary_path = PROC_DIR / "summary_metrics.json"
     master = json.loads(summary_path.read_text(encoding="utf-8"))
-    v1_qc = build_figureS1()
+    v1_qc = build_figureS2()
     master["v1_experimental_qc_audit"] = v1_qc
     summary_path.write_text(json.dumps(master, indent=2), encoding="utf-8")
-    print("Updated Supplemental Figure S1 & v1_experimental_qc_audit in", summary_path)
+    print("Updated Supplemental Figure S2 & v1_experimental_qc_audit in", summary_path)
 
 
 if __name__ == "__main__":
@@ -1440,14 +1440,14 @@ if __name__ == "__main__":
         help="Regenerate only Figure 5 & technoeconomic highlights from cached processed metrics.",
     )
     parser.add_argument(
-        "--fig6-only",
-        action="store_true",
-        help="Regenerate only Figure 6 & v1 prototype indel forensics from cached processed variants.",
-    )
-    parser.add_argument(
         "--figS1-only",
         action="store_true",
-        help="Regenerate only Supplemental Figure S1 & v1 experimental order QC audit.",
+        help="Regenerate only Supplemental Figure S1 & v1 prototype indel forensics from cached processed variants.",
+    )
+    parser.add_argument(
+        "--figS2-only",
+        action="store_true",
+        help="Regenerate only Supplemental Figure S2 & v1 experimental order QC audit.",
     )
     parser.add_argument(
         "--fig125-only",
@@ -1459,8 +1459,8 @@ if __name__ == "__main__":
         main_fig125_only()
     elif args.figS1_only:
         main_figS1_only()
-    elif args.fig6_only:
-        main_fig6_only()
+    elif args.figS2_only:
+        main_figS2_only()
     elif args.fig5_only:
         main_fig5_only()
     else:
