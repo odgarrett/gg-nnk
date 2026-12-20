@@ -1,45 +1,62 @@
-# Example: Targeted mutagenesis of solvent-exposed LRR surface residues (xxLxLxx)
-# Because mutable positions are clustered in three repeats separated by conserved
-# scaffold segments, the planner places Golden Gate overhangs inside conserved
-# scaffold regions and achieves full single + pairwise coverage in 1 sub-library.
-name: lrr_targeted_nnk
-sequence: >-
-  CTGGAAGAGTTGAACTTGGCTGGTAACAAATTGGAAAAGATCCCAGATGCTATCGGTAAATTGACTTCCTTGGAA
-  TATTTGGACTTGTCCTCCAACAAGTTGGAAAAGATCCCAGATGCTATCGGTAAATTGACTTCTTTGCAATGGTTG
-  GACTTGTCTCACAACAAGTTGGAATACATCCCAGATGCTATCGGTAAATTGACTTCTTTGAAGAGATTGGACTTG
-  TCCCATAACAAGTTGGAA
+# Example: Structure-guided targeted NNK mutagenesis of rice XA21 LRR receptor
+# Grounded on a Boltz-2 predicted complex of XA21 (Chain A) bound to sulfated
+# RaxX-sY peptide (Chain B, TYS7; see xa21_raxx_boltz2.pdb & raxx_contact_sites.csv).
+#
+# Target construct: XA21 LRR repeats 3-20 (aa 140-568, 429 aa / 1,287 bp).
+# Mutable sites: all 35 XA21 residues within <=4.5 A heavy-atom distance of RaxX-sY.
+# Because contacts lie along the concave LRR beta-sheet separated by conserved
+# scaffold segments, `stagger: auto` places all 15 internal BsaI overhangs inside
+# conserved regions -> 1 sub-library (16 fragments, 99.62% Pryor 2020 fidelity,
+# 90 oligos <=149 nt, 100% single + pairwise coverage, ~$352 academic / ~$580 list).
+name: xa21_raxx_lrr_targeted
+sequence: xa21_lrr_140_568.fasta
 enzyme: BsaI
 vector_5p_oh: AATG
 vector_3p_oh: GCTT
 spacer: A
-# 1-indexed codons corresponding to solvent-exposed variable positions across 3 repeats
+# 1-indexed codons in xa21_lrr_140_568.fasta (offset +139 = full-length XA21 numbering)
 mutable_sites:
-  - 2
-  - 3
-  - 5
-  - 7
-  - 8
-  - 26
-  - 27
-  - 29
-  - 31
-  - 32
-  - 50
-  - 51
-  - 53
-  - 55
-  - 56
-  - 74
-  - 75
-  - 77
-  - 79
-  - 80
+  - 5    # XA21 E144 (4.12 A -> RaxX ARG21)
+  - 29   # XA21 D168 (2.23 A -> RaxX ARG21)
+  - 31   # XA21 S170 (4.04 A -> RaxX ARG21)
+  - 54   # XA21 Y193 (3.13 A -> RaxX ARG21)
+  - 76   # XA21 Y215 (2.27 A -> RaxX ARG21)
+  - 105  # XA21 R244 (3.73 A -> RaxX PRO18)
+  - 125  # XA21 A264 (3.80 A -> RaxX PRO19)
+  - 150  # XA21 V289 (3.89 A -> RaxX PRO19)
+  - 174  # XA21 Q313 (3.29 A -> RaxX HIS16)
+  - 176  # XA21 Q315 (3.31 A -> RaxX LYS15)
+  - 178  # XA21 D317 (3.30 A -> RaxX LYS15)
+  - 198  # XA21 T337 (3.29 A -> RaxX HIS16)
+  - 200  # XA21 Y339 (1.92 A -> RaxX PRO14)
+  - 202  # XA21 W341 (3.81 A -> RaxX ASN13)
+  - 230  # XA21 D369 (3.19 A -> RaxX ASN13)
+  - 253  # XA21 F392 (3.21 A -> RaxX PRO14)
+  - 279  # XA21 Y418 (3.76 A -> RaxX PRO10)
+  - 301  # XA21 I440 (4.07 A -> RaxX PRO10)
+  - 303  # XA21 V442 (3.89 A -> RaxX PRO10)
+  - 305  # XA21 Y444 (1.73 A -> RaxX TYS7) [TYS7 pocket]
+  - 306  # XA21 E445 (3.18 A -> RaxX GLY5) [TYS7 pocket]
+  - 325  # XA21 I464 (3.52 A -> RaxX PRO10)
+  - 329  # XA21 G468 (2.65 A -> RaxX TYS7) [TYS7 pocket]
+  - 330  # XA21 T469 (3.98 A -> RaxX TYS7) [TYS7 pocket]
+  - 351  # XA21 G490 (4.11 A -> RaxX TYS7) [TYS7 pocket]
+  - 352  # XA21 L491 (4.31 A -> RaxX TYS7) [TYS7 pocket]
+  - 353  # XA21 S492 (2.55 A -> RaxX TYS7) [TYS7 pocket]
+  - 354  # XA21 T493 (3.95 A -> RaxX GLY3)
+  - 374  # XA21 M513 (4.23 A -> RaxX VAL2)
+  - 376  # XA21 N515 (3.07 A -> RaxX GLY3) [TYS7 pocket]
+  - 378  # XA21 S517 (4.44 A -> RaxX GLY3)
+  - 379  # XA21 K518 (3.88 A -> RaxX GLY3)
+  - 398  # XA21 E537 (3.74 A -> RaxX VAL2)
+  - 400  # XA21 H539 (3.42 A -> RaxX HIS1)
+  - 424  # XA21 Y563 (3.19 A -> RaxX HIS1)
 degenerate_codon: NNK
 max_mutations_per_fragment: 2
-fragment_length_nt: 60
+fragment_length_nt: 78
 stagger: auto
 primers:
-  prefix: LRR_NNK_
+  prefix: XA21_LRR_
   length: 20
   target_tm: 60.0
   tm_source: local
