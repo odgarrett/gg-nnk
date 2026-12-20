@@ -153,7 +153,7 @@ class PrimerConfig:
 
 @dataclass
 class DesignConfig:
-    """Declarative configuration for a full or targeted NNK Golden Gate library."""
+    """Configuration for a full or targeted NNK Golden Gate library."""
 
     name: str = "nnk_library"
     sequence: str = ""

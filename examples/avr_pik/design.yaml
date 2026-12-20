@@ -4,12 +4,12 @@ acceptor_vector: pJOG417-CEN_stop.gb
 enzyme: BsaI
 vector_5p_oh: AATG
 vector_3p_oh: GCTT
-spacer: A
+spacer: A                               # between restriction recognition and cut site
 mutable_sites: all
 degenerate_codon: NNK
 max_mutations_per_fragment: 2
-fragment_length_nt: 48
-stagger: 3
+fragment_length_nt: 48                  # approximate length of each fragment
+stagger: 3                              # how many staggered sub-libraries to create
 # Optional: set fragments_override: fragments.csv to reproduce the exact
 # hand-curated AVR-PikD fragment split used in the experimental library.
 fragments_override: null
@@ -20,6 +20,6 @@ primers:
   tm_source: local
   polymerase: q5
   conc_nm: 500
-  tm_offset: 0.0
+  tm_offset: 0.0                        # offset if generation results don't match your usual Tm tool
   seed: 42
-pricing: idt_uc
+pricing: idt_uc                         # pricing table to use
